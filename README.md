@@ -43,7 +43,16 @@
 
 ## 安装
 
-这里暂时没有现成的安装包，需要自己编译。要求 Windows x64 和 [.NET 10 SDK](https://dotnet.microsoft.com/download)：
+到[下载页](https://github.com/marcica-marcika/CURSORIUM/releases)选一个：
+
+- **安装版** `CURSORIUM-Setup-2.3.0-Release.exe`：双击安装，开始菜单里会有 CURSORIUM，可以在 Windows 设置里卸载，卸载时会换回原来的指针。
+- **免安装版** `CURSORIUM-2.3.0-win-x64.zip`：解压整个文件夹，运行 `FrostWhiteComet.exe`。
+
+两种都不需要管理员权限，也不用另外安装 .NET。程序没有买代码签名证书，Windows 可能提示「已保护你的电脑」，点「更多信息」再点「仍要运行」即可；不放心可以先用下载页的 `CURSORIUM-SHA256SUMS.txt` 核对文件。
+
+### 自己编译
+
+需要 Windows x64 和 [.NET 10 SDK](https://dotnet.microsoft.com/download)：
 
 ```powershell
 git clone https://github.com/marcica-marcika/CURSORIUM.git
@@ -52,7 +61,7 @@ dotnet publish src/Frost.App -c Release -r win-x64 --self-contained true -p:Curs
 .\artifacts\app\FrostWhiteComet.exe
 ```
 
-`artifacts/app` 整个文件夹可以搬到别处使用，不需要管理员权限。
+### 测过的环境
 
 目前只在 Windows 11 x64、单个 2560×1440 屏幕、100% 缩放下实际测过。Windows 10、多屏和不同缩放混用还没有测。
 

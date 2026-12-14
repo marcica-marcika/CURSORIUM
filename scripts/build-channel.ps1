@@ -9,7 +9,7 @@ if($Channel -eq 'Steam' -and -not $RightsDirectory){throw 'An actual signed comm
 if($LASTEXITCODE -ne 0){throw 'Channel payload build failed'}
 $probe=Join-Path $taskRoot ('artifacts/channel-probe-'+$Channel+'-'+[guid]::NewGuid().ToString('N'))
 $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $taskOutput 'FrostWhiteComet.exe'));$start.UseShellExecute=$false;$start.CreateNoWindow=$true
-foreach($arg in @('--foundation-probe','--isolated-test','--test-data-root',$probe)){$start.ArgumentList.Add($arg)}
+$start.Arguments='--foundation-probe --isolated-test --test-data-root "'+$probe+'"'
 $process=[Diagnostics.Process]::Start($start);if(-not $process.WaitForExit(30000)-or $process.ExitCode -ne 0){throw 'Non-input channel probe failed'}
 $identity=Get-Content -LiteralPath (Join-Path $probe 'foundation-probe.json') -Raw|ConvertFrom-Json
 if($identity.channel -ne $Channel -or $identity.steamIntegrated -or $identity.cloudIntegrated -or $identity.steamAppId){throw 'Built channel identity does not match its manifest'}
@@ -32,9 +32,6 @@ if($Channel -eq 'Steam'){
  & dotnet run --project tools/Frost.Foundation -c Release -p:CursoriumChannel=Development -- verify-steam-payload (Join-Path $probe 'rights-verifier') ([IO.Path]::GetFullPath($RightsDirectory)) $taskOutput
  if($LASTEXITCODE -ne 0){throw 'Signed bundled-content approval does not match the Steam payload'}
  [IO.File]::WriteAllText((Join-Path $taskOutput 'CHANNEL-PREVIEW.txt'),'Experimental Steam foundation only. No AppID, Steamworks, SteamPipe or Cloud integration. Native cursor application disabled. Do not distribute as a finished Steam build.')
-}else{
- Copy-Item -LiteralPath README.md,VALIDATION.md -Destination $taskOutput
- Copy-Item -LiteralPath docs -Destination $taskOutput -Recurse
 }
 $dataTemplate=switch($Channel){'Community'{'%LOCALAPPDATA%/FrostWhiteComet'};'Steam'{'%LOCALAPPDATA%/CURSORIUM/Steam'};default{'%LOCALAPPDATA%/CURSORIUM/Development'}}
 @{schemaVersion=1;version=$Version;channel=$Channel;runtime='net10.0-windows / 10.0.13';entryPoint='FrostWhiteComet.exe';userData=$dataTemplate;programUpdateOwner=$identity.updateOwner;steamIntegrated=$false;steamAppId=$null;cloudIntegrated=$false;liveNativeWrites=$identity.liveNativeWrites;packageKind=$(if($Channel -eq 'Steam'){'ExperimentalSteamFoundation'}else{$Channel+'Preview'});files=@(Get-ChildItem -LiteralPath $taskOutput -Recurse -File|ForEach-Object {@{path=$_.FullName.Substring($taskOutput.Length+1).Replace('\','/');size=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName).Hash}})}|ConvertTo-Json -Depth 7|Set-Content -LiteralPath (Join-Path $taskOutput 'distribution-manifest.json') -Encoding utf8

@@ -41,7 +41,7 @@ internal static class Program
         }
         else if(args.Contains("--test-install-root")||args.Contains("--test-install-base"))return 2;
         using var gate=new Mutex(true,ProductIdentity.SetupMutex,out bool first);
-        if(!first){if(!silent)Forms.MessageBox.Show("Another installer is already running.");return 2;}
+        if(!first){if(!silent)Forms.MessageBox.Show("另一个安装程序正在运行。");return 2;}
         try
         {
             if(!isolated)Target=ResolveRegisteredTarget(Target);
@@ -49,12 +49,12 @@ internal static class Program
             {
                 Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{target=Target,version=ProductVersion,isolated},Storage.Json));return 0;
             }
-            if(!silent&&Forms.MessageBox.Show(remove?"Quit the trail engine, restore the backed-up cursor scheme, and uninstall CURSORIUM. Settings and archived backups will be retained.\n\nContinue?":$"Install CURSORIUM — Cursor & Motion Studio for the current user.\n\nLocation: {Target}\n\nNo administrator rights are required. The cursor theme and sign-in startup are not enabled automatically.",remove?"Uninstall CURSORIUM":"Install CURSORIUM",Forms.MessageBoxButtons.YesNo,Forms.MessageBoxIcon.Question)!=Forms.DialogResult.Yes)return 0;
+            if(!silent&&Forms.MessageBox.Show(remove?"将退出 CURSORIUM，换回你原来的鼠标指针，然后卸载。\n设置和备份会保留。\n\n继续吗？":$"为当前用户安装 CURSORIUM {ProductVersion}。\n\n位置：{Target}\n\n不需要管理员权限。安装本身不会更换指针，也不会打开开机启动。\n\n继续吗？",remove?"卸载 CURSORIUM":"安装 CURSORIUM",Forms.MessageBoxButtons.YesNo,Forms.MessageBoxIcon.Question)!=Forms.DialogResult.Yes)return 0;
             if(remove)Uninstall();else Install(!args.Contains("--no-launch"));
             Storage.Write(Path.Combine(Storage.Root,"setup-result.json"),new{action=remove?"uninstall":"install",success=true,at=DateTimeOffset.Now,target=Target});
-            if(!silent)Forms.MessageBox.Show(remove?"The original cursor backup has been handled, and the Start menu and startup entries have been removed. Close this message to finish file cleanup. Settings and archived backups are retained.":"Installation complete. Open the control panel to install the native cursor theme.","CURSORIUM — Cursor & Motion Studio");return 0;
+            if(!silent)Forms.MessageBox.Show(remove?"已经换回原来的指针，开始菜单和开机启动项也已移除。\n关闭这个窗口后会删除程序文件。":"安装完成。在打开的窗口里点一款指针就能换上。以后可以从开始菜单打开 CURSORIUM。","CURSORIUM — Cursor & Motion Studio");return 0;
         }
-        catch(Exception ex){if(args.Contains("--inspect-installation")){Console.Error.WriteLine(ex.Message);return 1;}Storage.Log("Setup: "+ex);Storage.Write(Path.Combine(Storage.Root,"setup-result.json"),new{action=remove?"uninstall":"install",success=false,error=ex.Message});if(!silent)Forms.MessageBox.Show("Operation failed: "+ex.Message+"\nLog: "+Path.Combine(Storage.Root,"frost.log"));return 1;}
+        catch(Exception ex){if(args.Contains("--inspect-installation")){Console.Error.WriteLine(ex.Message);return 1;}Storage.Log("Setup: "+ex);Storage.Write(Path.Combine(Storage.Root,"setup-result.json"),new{action=remove?"uninstall":"install",success=false,error=ex.Message});if(!silent)Forms.MessageBox.Show("没有完成："+ex.Message+"\n日志："+Path.Combine(Storage.Root,"frost.log"));return 1;}
         finally{gate.ReleaseMutex();}
     }
     private static string ResolveRegisteredTarget(string defaultTarget)

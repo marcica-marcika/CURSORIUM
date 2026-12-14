@@ -7,9 +7,11 @@ param(
 $ErrorActionPreference='Stop'
 $cursoriumRoot=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $cursoriumRoot
-$cursoriumRepository='catvir4493/cursorium'
-$cursoriumRemote=(git remote get-url origin).Trim()
-if($LASTEXITCODE -ne 0 -or $cursoriumRemote -notin @('https://github.com/catvir4493/cursorium.git','git@github.com:catvir4493/cursorium.git')){throw 'origin must point to the CURSORIUM repository.'}
+$cursoriumRepository='marcica-marcika/CURSORIUM'
+$cursoriumOwner='marcica-marcika'
+# The remote that points to the repository, whatever it is called here.
+$cursoriumRemoteName=@(git remote) | Where-Object {((git remote get-url $_).Trim() -replace '^https://([^/@]+@)?|^git@','' -replace ':','/' -replace '\.git$','') -eq "github.com/$cursoriumRepository"} | Select-Object -First 1
+if(-not $cursoriumRemoteName){throw "No remote points to $cursoriumRepository."}
 if((git branch --show-current).Trim() -ne 'main'){throw 'Switch the completed release work to main before publishing.'}
 if(git status --porcelain){throw 'Commit or preserve working-tree changes before publishing.'}
 if($Release){
@@ -23,9 +25,9 @@ function Invoke-CursoriumGit([string[]]$Arguments){
     & git @Arguments
     if($LASTEXITCODE -ne 0){throw "Git operation failed: $($Arguments[0])"}
 }
-Invoke-CursoriumGit @('push','--set-upstream','origin','main')
+Invoke-CursoriumGit @('push',$cursoriumRemoteName,'main')
 $cursoriumCommit=(git rev-parse HEAD).Trim()
-$cursoriumRemoteHead=(git ls-remote origin refs/heads/main) -split '\s+'
+$cursoriumRemoteHead=(git ls-remote $cursoriumRemoteName refs/heads/main) -split '\s+'
 if($LASTEXITCODE -ne 0 -or $cursoriumRemoteHead[0] -ne $cursoriumCommit){throw 'Remote main does not match the completed local commit.'}
 Write-Host "Source uploaded and verified: https://github.com/$cursoriumRepository/commit/$cursoriumCommit"
 if(-not $Release){return}
@@ -52,7 +54,7 @@ foreach($cursoriumAsset in $cursoriumAssets | Where-Object Extension -eq '.zip')
     }finally{$cursoriumArchive.Dispose()}
 }
 # Capture the credential entirely in memory. Never echo this result or write a token to disk.
-$cursoriumCredentialOutput=(@('protocol=https','host=github.com','') -join "`n" | git -c credential.interactive=false credential fill 2>$null)
+$cursoriumCredentialOutput=(@('protocol=https','host=github.com',"username=$cursoriumOwner",'') -join "`n" | git -c credential.interactive=false credential fill 2>$null)
 if($LASTEXITCODE -ne 0){throw 'Git Credential Manager has no usable GitHub credential.'}
 $cursoriumCredential=@{}
 foreach($cursoriumLine in $cursoriumCredentialOutput){$cursoriumPair=$cursoriumLine -split '=',2;if($cursoriumPair.Count -eq 2){$cursoriumCredential[$cursoriumPair[0]]=$cursoriumPair[1]}}
@@ -65,7 +67,7 @@ git show-ref --verify --quiet $cursoriumTagRef
 if($LASTEXITCODE -eq 0){
     if((git rev-parse ($cursoriumTag+'^{commit}')).Trim() -ne $cursoriumCommit){throw 'This version tag already belongs to a different commit. Use a new version.'}
 }else{Invoke-CursoriumGit @('tag','-a',$cursoriumTag,$cursoriumCommit,'-m',"CURSORIUM v$Version")}
-Invoke-CursoriumGit @('push','origin',$cursoriumTagRef)
+Invoke-CursoriumGit @('push',$cursoriumRemoteName,$cursoriumTagRef)
 $cursoriumApi="https://api.github.com/repos/$cursoriumRepository"
 $cursoriumReleases=Invoke-RestMethod -Uri "$cursoriumApi/releases?per_page=100" -Headers $cursoriumHeaders
 $cursoriumRelease=$cursoriumReleases | Where-Object tag_name -eq $cursoriumTag | Select-Object -First 1

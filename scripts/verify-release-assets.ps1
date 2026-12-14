@@ -13,7 +13,7 @@ $taskRuntime=Get-Content -LiteralPath (Join-Path $taskPortable 'FrostWhiteComet.
 if($taskRuntime.runtimeOptions.tfm -ne 'net10.0' -or @($taskRuntime.runtimeOptions.includedFrameworks).Count -ne 2 -or @($taskRuntime.runtimeOptions.includedFrameworks|Where-Object {$_.name -notin @('Microsoft.NETCore.App','Microsoft.WindowsDesktop.App') -or $_.version -ne '10.0.13'}).Count){throw 'Portable application must retain the verified .NET 10.0.13 self-contained desktop runtime'}
 $taskProbe=Join-Path $taskRoot ('artifacts/release-channel-probe-'+[guid]::NewGuid().ToString('N'))
 $taskStart=[Diagnostics.ProcessStartInfo]::new((Join-Path $taskPortable 'FrostWhiteComet.exe'));$taskStart.UseShellExecute=$false;$taskStart.CreateNoWindow=$true
-foreach($arg in @('--foundation-probe','--isolated-test','--test-data-root',$taskProbe)){$taskStart.ArgumentList.Add($arg)}
+$taskStart.Arguments='--foundation-probe --isolated-test --test-data-root "'+$taskProbe+'"'
 $taskProcess=[Diagnostics.Process]::Start($taskStart);if(-not $taskProcess.WaitForExit(30000)-or $taskProcess.ExitCode -ne 0){throw 'Built channel metadata probe failed'}
 $taskIdentity=Get-Content -LiteralPath (Join-Path $taskProbe 'foundation-probe.json') -Raw|ConvertFrom-Json
 if($taskIdentity.channel -ne 'Community' -or $taskIdentity.steamIntegrated -or $taskIdentity.cloudIntegrated -or -not $taskIdentity.liveNativeWrites){throw 'Actual executable is not a Community channel build'}
