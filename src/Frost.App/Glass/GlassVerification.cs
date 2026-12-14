@@ -58,6 +58,10 @@ internal static class GlassVerification
             for(double w=640;w<=1500;w+=43)for(double h=360;h<=900;h+=36)Size(w,h);notes["every size from 640x360 to 1500x900 holds together"]=true;
             foreach(var (name,w,h) in new[]{("smallest",640,360),("small",900,580),("narrow",640,900),("flat",1500,460),("tall",1120,900),("large",1500,920)}){Size(w,h);stage.Inside=false;Pass(2);await Shot("size-"+name);Check(stage.Nearest(stage.Place(22).X,stage.Place(22).Y+30)==22,name+": a click lands on the skin under it");window.SetDark(false);Pass(1);await Shot("size-"+name+"-light");window.SetDark(true);}
             Size(1120,720);Check(stage.Columns==9&&stage.Visible==3&&stage.Zoom==1,"back at the first size it looks as it did");
+            // The pictures in the README, with the drawn shapes in black and white.
+            window.PickFamily(0);window.PickColour(1);foreach(var (name,at,dark,w,h) in new[]{("window-dark",6,true,1120,720),("window-light",13,false,1120,720),("size-narrow",22,true,640,900),("size-flat",22,true,1500,460)}){Size(w,h);window.PickFamily(at);window.SetDark(dark);Mouse(stage.Width*.16,stage.Height*.1);Pass(3);await Shot("readme-"+name);}
+            window.PickFamily(0);window.PickColour(0);window.PickFamily(22);window.SetDark(true);Size(1120,720);Pass(1);
+
             // What Windows is told about each edge and corner, and that a full-screen window shows all of itself.
             var handle=new System.Windows.Interop.WindowInteropHelper(window).Handle;var whole=(FrameworkElement)window.FindName("Frame");
             int Edge(double x,double y){var at=whole.PointToScreen(new Point(x,y));return(int)Ask(handle,0x84,IntPtr.Zero,(IntPtr)(((int)at.Y<<16)|((int)at.X&0xffff)));}
