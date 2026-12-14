@@ -10,15 +10,27 @@ namespace Frost.App.Glass;
 internal static class GlassVerification
 {
     private const double Beat=1/60d;
+    [System.Runtime.InteropServices.DllImport("user32.dll",EntryPoint="SendMessageW")] private static extern IntPtr Ask(IntPtr window,int message,IntPtr w,IntPtr l);
     public static async Task Run(App app,StudioService studio,string[] args)
     {
         string output=Path.GetFullPath(args[Array.IndexOf(args,"--glass-review")+1]);Directory.CreateDirectory(output);int code=1;GlassWindow? window=null;
         var before=System.Text.Json.JsonSerializer.Serialize(new ThemeService().Snapshot().Cursors);int size=Native.CursorSize();var notes=new Dictionary<string,object>();
         GlassScene stage=null!;
         void Check(bool value,string name){notes[name]=value;if(!value)throw new InvalidOperationException(name);}
-        void Pass(double seconds){for(double t=0;t<seconds;t+=Beat)window!.Frame(Beat);}
+        void Pass(double seconds){for(double t=0;t<seconds;t+=Beat)window!.Step(Beat);}
         void Mouse(double x,double y){stage.MouseX=x;stage.MouseY=y;stage.Inside=true;}
-        async Task Shot(string name){await Task.Delay(450);window!.Frame(0);window.UpdateLayout();Save(window,Path.Combine(output,name+".png"));}
+        // What must hold at any size: every column and shelf inside the window, the states below the shelves, and all skins in view unless they would get too small.
+        void Size(double width,double height)
+        {
+            window!.Width=width;window.Height=height;window.UpdateLayout();var frame=(FrameworkElement)window.FindName("Frame");string at=$"{width}x{height}: ";
+            if(Math.Abs(frame.ActualWidth-width)>1||Math.Abs(frame.ActualHeight-height)>1)throw new InvalidOperationException(at+"the window is "+frame.ActualWidth+"x"+frame.ActualHeight);
+            if(Math.Abs(stage.Width*stage.Zoom-width)>1||stage.Zoom<GlassScene.Least||stage.Zoom>GlassScene.Most)throw new InvalidOperationException(at+"zoom");
+            if(stage.First<74||stage.First+stage.Pitch*(stage.Columns-1)>stage.Width-74||stage.Pitch<115.9)throw new InvalidOperationException(at+"columns");
+            if(stage.Bottom>stage.StateLine-28||stage.StateLine>stage.Height-170||stage.StateAt(0)<46||stage.StatePitch<46)throw new InvalidOperationException(at+"states");
+            if(stage.Furthest>0&&stage.Zoom>GlassScene.Least+1e-6)throw new InvalidOperationException(at+"scrolls although there is room to be smaller");
+            var glass=stage.Place(Math.Max(0,stage.Family));if(glass.Y<stage.Line-1||glass.Y>stage.Bottom)throw new InvalidOperationException(at+"the chosen skin is out of view");
+        }
+        async Task Shot(string name){await Task.Delay(450);window!.Step(0);window.UpdateLayout();Save(window,Path.Combine(output,name+".png"));}
         void Open(string? more){window?.Close();window=new(studio,true,more){ShowActivated=false,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-4000,Top=0,Sharpness=2};window.Show();stage=window.Stage;stage.Still=false;}
         try
         {
@@ -39,30 +51,49 @@ internal static class GlassVerification
             window.ShowRole(1);Mouse(188,548);Pass(1);await Shot("dark-edge-state-link");
             window.ShowRole(3);Pass(1);await Shot("dark-edge-state-busy");window.ShowRole(0);Pass(.6);
             window.PickColour(0);Pass(.28);await Shot("dark-wave");Pass(1);
-            Mouse(560,108);stage.Grab(560,108);for(int i=0;i<=24;i++){double x=560-232*i/24d,y=108+146*i/24d;Mouse(x,y);stage.Drag(x,y);window.Frame(Beat);}await Shot("dark-drag");
+            Mouse(560,108);stage.Grab(560,108);for(int i=0;i<=24;i++){double x=560-232*i/24d,y=108+146*i/24d;Mouse(x,y);stage.Drag(x,y);window.Step(Beat);}await Shot("dark-drag");
             window.PickFamily(stage.Release(328,254));Pass(2);Check(stage.Family==11,"the glass lands where it is let go");
             Check(stage.Skins.Count==27&&stage.Furthest==0&&stage.InView().Count()==27,"all twenty-seven skins are in view without scrolling");
+            window.PickFamily(22);
+            for(double w=640;w<=1500;w+=43)for(double h=360;h<=900;h+=36)Size(w,h);notes["every size from 640x360 to 1500x900 holds together"]=true;
+            foreach(var (name,w,h) in new[]{("smallest",640,360),("small",900,580),("narrow",640,900),("flat",1500,460),("tall",1120,900),("large",1500,920)}){Size(w,h);stage.Inside=false;Pass(2);await Shot("size-"+name);Check(stage.Nearest(stage.Place(22).X,stage.Place(22).Y+30)==22,name+": a click lands on the skin under it");window.SetDark(false);Pass(1);await Shot("size-"+name+"-light");window.SetDark(true);}
+            Size(1120,720);Check(stage.Columns==9&&stage.Visible==3&&stage.Zoom==1,"back at the first size it looks as it did");
+            // What Windows is told about each edge and corner, and that a full-screen window shows all of itself.
+            var handle=new System.Windows.Interop.WindowInteropHelper(window).Handle;var whole=(FrameworkElement)window.FindName("Frame");
+            int Edge(double x,double y){var at=whole.PointToScreen(new Point(x,y));return(int)Ask(handle,0x84,IntPtr.Zero,(IntPtr)(((int)at.Y<<16)|((int)at.X&0xffff)));}
+            foreach(var (name,x,y,answer) in new[]{("left",2,300,10),("right",1117,300,11),("top",500,2,12),("bottom",500,717,15),("top left",12,12,13),("top right",1117,2,14),("bottom left",12,708,16),("bottom right",1108,708,17),("middle",500,620,1)})Check(Edge(x,y)==answer,name+" can be taken hold of");
+            window.WindowState=WindowState.Maximized;window.UpdateLayout();await Task.Delay(200);window.UpdateLayout();var screen=System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;Point near=whole.PointToScreen(new(0,0)),far=whole.PointToScreen(new(whole.ActualWidth,whole.ActualHeight));
+            notes["fullScreen"]=$"{near} {far} in {screen}, zoom {stage.Zoom:F2}, {stage.Columns} to a shelf";Check(Math.Abs(near.X-screen.Left)<2&&Math.Abs(near.Y-screen.Top)<2&&Math.Abs(far.X-screen.Right)<2&&Math.Abs(far.Y-screen.Bottom)<2,"full screen covers the screen and nothing more");
+            Pass(2);window.Sharpness=1;await Shot("size-full-screen");window.Sharpness=2;window.WindowState=WindowState.Normal;window.UpdateLayout();await Task.Delay(200);Size(1120,720);
             await window.Restore();Pass(2);await Shot("dark-restored");
             window.PickFamily(0);window.SetDark(false);Pass(2);stage.Still=true;Pass(.1);await Shot("light-still");stage.Still=false;
             studio.Validate(window.Wanted());
 
+            // The window as people use it, running by itself while an edge is pulled. Nothing is chosen in it, so nothing reaches Windows.
+            GlassWindow Real(){var real=new GlassWindow(studio){ShowActivated=false,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-4000,Top=0};real.Failed+=ex=>notes["liveError"]=ex.ToString();real.Show();return real;}
+            var live=Real();await Task.Delay(700);double clock=live.Stage.Clock;var pace=Stopwatch.StartNew();for(int i=0;i<=60;i++){live.Width=1120-6*i;live.Height=720-3*i;await Task.Delay(10);}notes["livePullMilliseconds"]=pace.ElapsedMilliseconds/61;
+            Check(!notes.ContainsKey("liveError")&&live.Stage.Clock>clock&&Math.Abs(live.Stage.Width*live.Stage.Zoom-760)<1&&Math.Abs(live.Stage.Height*live.Stage.Zoom-540)<1,"the running window follows its edge");
+            live.Close();Check(!live.IsVisible,"closing hides it in the tray");live.DisposeResources();live=Real();await Task.Delay(300);Check(Math.Abs(live.ActualWidth-760)<1&&Math.Abs(live.ActualHeight-540)<1,"it opens again at the size it was left");live.Hide();live.DisposeResources();
+
             // More skins than fit, made up for this check: one with a single colour, one with two, drawn from pictures alone.
-            var more=Path.Combine(output,"skins");MakeSkins(more);Open(more);window.SetDark(true);window.PickFamily(0);window.PickColour(3);await Wait(stage);Mouse(700,120);Pass(3);await Shot("rail-start");
-            Check(stage.Skins.Count==31&&stage.Furthest==146,"thirty-one skins take a fourth shelf");
+            var more=Path.Combine(output,"skins");MakeSkins(more);Open(more);window.SetDark(true);window.PickFamily(0);window.PickColour(3);await Wait(stage);Mouse(700,120);Pass(3);await Shot("rail-fitted");
+            Check(stage.Furthest==0,"thirty-one skins get a little smaller to stay in view");Size(896,576);Pass(1);await Shot("rail-start");
+            Check(stage.Skins.Count==31&&stage.Furthest==146,"in a smaller window they take a fourth shelf");
             stage.Turn(1);Pass(.12);await Shot("rail-moving");Pass(2);await Shot("rail-scrolled-past-the-glass");
             window.PickFamily(27);Mouse(420,130);Pass(2);await Shot("rail-single-colour");Check(window.Dots==0&&window.Wanted().CursorThemeId=="obsidian","a skin with one colour shows no dots and applies its own theme");
             window.ShowRole(3);Pass(.6);await Shot("rail-single-colour-busy");window.ShowRole(0);Pass(.5);
             window.SetDark(false);Pass(1);await Shot("rail-single-colour-light");window.SetDark(true);
             window.PickFamily(28);Pass(2);await Shot("rail-two-colours");Check(window.Dots==2,"a skin with two colours shows two dots");
             window.PickFamily(2);Pass(2);Check(window.Dots==6&&stage.Wish=="turquoise"&&window.Wanted().CursorThemeId=="float-turquoise","the colour chosen earlier is kept for the others");
-            var grip=stage.Place(2);Mouse(grip.X,110);stage.Grab(grip.X,110);for(double y=110;y<515;y+=14){double x=grip.X+(y-110)*.3;Mouse(x,y);stage.Drag(x,y);window.Frame(Beat);}Pass(4);await Shot("rail-drag-at-the-end");
+            var grip=stage.Place(2);Mouse(grip.X,110);stage.Grab(grip.X,110);for(double y=110;y<515;y+=14){double x=grip.X+(y-110)*.3;Mouse(x,y);stage.Drag(x,y);window.Step(Beat);}Pass(4);await Shot("rail-drag-at-the-end");
             window.PickFamily(stage.Release(stage.MouseX,stage.MouseY));Pass(2);Check(stage.Family==30,"dragging to the bottom reaches the last shelf");await Shot("rail-end");
-            Check(stage.PanStart(600,200),"the shelves can be pulled");for(double y=200;y<420;y+=20){Mouse(600,y);stage.Drag(600,y);window.Frame(Beat);}Check(stage.Release(600,420)==-1&&stage.Family==30,"pulling the shelves does not choose anything");Pass(2);await Shot("rail-pulled");
+            Check(stage.PanStart(600,200),"the shelves can be pulled");for(double y=200;y<420;y+=20){Mouse(600,y);stage.Drag(600,y);window.Step(Beat);}Check(stage.Release(600,420)==-1&&stage.Family==30,"pulling the shelves does not choose anything");Pass(2);await Shot("rail-pulled");
 
-            window.SetDark(false);window.PickFamily(0);Pass(2);GlassWindow.ShortSleeps(true);var watch=Stopwatch.StartNew();for(int i=0;i<120;i++)window.Frame(Beat);notes["frameMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds/120,2);notes["pixels"]="2240x1440";
-            watch.Restart();window.PickFamily(3);window.PickColour(5);window.Frame(Beat);notes["newColourMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds,1);
-            double worst=0;window.ShowRole(3);for(int i=0;i<120;i++){watch.Restart();window.Frame(Beat);worst=Math.Max(worst,watch.Elapsed.TotalMilliseconds);}notes["worstBusyFrameMilliseconds"]=Math.Round(worst,1);
-            worst=0;window.ShowRole(0);stage.Turn(1);for(int i=0;i<120;i++){watch.Restart();window.Frame(Beat);worst=Math.Max(worst,watch.Elapsed.TotalMilliseconds);}notes["worstRailFrameMilliseconds"]=Math.Round(worst,1);
+            window.SetDark(false);window.PickFamily(0);Pass(2);GlassWindow.ShortSleeps(true);var watch=Stopwatch.StartNew();for(int i=0;i<120;i++)window.Step(Beat);notes["frameMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds/120,2);notes["pixels"]="1792x1152";
+            watch.Restart();window.PickFamily(3);window.PickColour(5);window.Step(Beat);notes["newColourMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds,1);
+            double worst=0;window.ShowRole(3);for(int i=0;i<120;i++){watch.Restart();window.Step(Beat);worst=Math.Max(worst,watch.Elapsed.TotalMilliseconds);}notes["worstBusyFrameMilliseconds"]=Math.Round(worst,1);
+            worst=0;window.ShowRole(0);stage.Turn(1);for(int i=0;i<120;i++){watch.Restart();window.Step(Beat);worst=Math.Max(worst,watch.Elapsed.TotalMilliseconds);}notes["worstRailFrameMilliseconds"]=Math.Round(worst,1);
+            watch.Restart();int steps=0;for(double w=700;w<=1400;w+=25,steps++){Size(w,w*.64);window.Step(Beat);}notes["resizeStepMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds/steps,1);
             GlassWindow.ShortSleeps(false);Check(before==System.Text.Json.JsonSerializer.Serialize(new ThemeService().Snapshot().Cursors)&&size==Native.CursorSize(),"windowsUntouched");notes["passed"]=true;code=0;
         }
         catch(Exception ex){notes["passed"]=false;notes["error"]=ex.ToString();}
@@ -71,7 +102,7 @@ internal static class GlassVerification
     private static async Task Wait(GlassScene stage){for(int i=0;i<200&&stage.Skins.Any(s=>!s.Ready);i++)await Task.Delay(25);if(stage.Skins.Any(s=>!s.Ready))throw new TimeoutException("Skin pictures");}
     private static void Save(GlassWindow window,string path)
     {
-        var table=(FrameworkElement)window.FindName("Table");var image=new RenderTargetBitmap((int)Math.Round(table.ActualWidth*2),(int)Math.Round(table.ActualHeight*2),192,192,PixelFormats.Pbgra32);image.Render(table);Write(image,path);
+        var table=(FrameworkElement)window.FindName("Frame");var image=new RenderTargetBitmap((int)Math.Round(table.ActualWidth*2),(int)Math.Round(table.ActualHeight*2),192,192,PixelFormats.Pbgra32);image.Render(table);Write(image,path);
     }
     private static void Write(BitmapSource image,string path){Directory.CreateDirectory(Path.GetDirectoryName(path)!);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));using var file=File.Create(path);encoder.Save(file);}
 

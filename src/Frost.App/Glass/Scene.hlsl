@@ -1,12 +1,16 @@
 // The CURSORIUM window, drawn in one pass: a table, one lamp (the mouse), shelves of lit objects and a drop of glass.
 // Scene.cso is the compiled form of this file: rebuild it with Frost.CursorGen --shader after any edit.
-cbuffer Scene:register(b0){float2 R;float K,D;float T,LY,MAG,MIX;float FH,WR,CELL,SY;float4 L,H,Q,WO;float4 SL[36];float4 SO[36];float4 TINT;float4 PAL[54];float4 ST[15];}
+cbuffer Scene:register(b0){float2 R;float K,D;float T,LY,MAG,MIX;float FH,WR,CELL,SY;float4 L,H,Q,WO;float4 GA,GB;float4 SL[64];float4 SO[64];float4 TINT;float4 PAL[54];float4 ST[15];}
 Texture2D S:register(t0);Texture2D A:register(t1);Texture2DArray O:register(t2);SamplerState LS:register(s0);
 float4 art(float2 u){return S.SampleLevel(LS,u,0);}
 static const float Z=1.4,HZ=190.;
-// Nine to a shelf, four shelves held at once; LY is the line of the very first shelf, WO.z the first one held and WO.w how many there are.
-static const float PX=116.,FX=96.,RP=146.,TOP=80.;
-float there(float y){return clamp((min(y-TOP,TOP+RP*2.-y)+110.)/90.,0.,1.);}
+// GA: how far apart the skins stand, the first one's x, how far apart the shelves are, the first line in view. GB: skins to a shelf, shelves in view, the first state's x and how far apart they are.
+// LY is the line of the very first shelf, WO.z the first one held, WO.w how many there are and L.w how many skins.
+#define PX GA.x
+#define FX GA.y
+#define RP GA.z
+#define TOP GA.w
+float there(float y){return clamp((min(y-TOP,TOP+RP*(GB.y-1.)-y)+110.)/90.,0.,1.);}
 float hairline(float2 p,float mag){float y=LY+RP*clamp(floor((p.y-LY)/RP+.5),0.,WO.w-1.);return (1.-smoothstep(.35/mag,1.05/mag,abs(p.y-y)))*there(y);}
 static float3 P[9];
 // The object being looked at: SL is centre, kind, first picture (for a drawn shape: palette before * 8 + palette now), presence; SO is the middle from the hotspot, then the hotspot in its drawing.
@@ -63,8 +67,8 @@ float3 desk(float2 p,float mag){
  float dl=length((p-L.xy)*float2(1.,1.12));
  float3 g=ground(dl);
  float ln=hairline(p,mag);g=lerp(g,lerp((float3).30,(float3).62,D),ln*lerp(.42,.36,D)*(.55+.45*exp(-dl*dl/90000.)));
- float px=.75/(Z*K*mag);if(p.y>524.)return g;float best=1e9;int bi=-1,bs=0;float2 bq=(float2)0;float by=0.;int row=int(floor((p.y-LY)/RP)),col=int(floor((p.x-FX)/PX+.5));
- [loop]for(int k=0;k<6;k++){int down=k>2?1:0;int r=row+down,n=col+k-down*3-1;if(n<0||n>8||r<int(WO.z)||r>int(WO.z)+3)continue;int s=(r&3)*9+n;int i=int(SL[s].y);if(i<0)continue;OY=LY+RP*float(r);float2 o=org(s),c=mid(s);if(abs(p.x-c.x)>74.||p.y<OY-34.||p.y>OY+122.)continue;G=s;if(i<5)ink(s);float3 g0=g;
+ float px=.75/(Z*K*mag);if(p.y>TOP+RP*GB.y+6.)return g;float best=1e9;int bi=-1,bs=0;float2 bq=(float2)0;float by=0.;int row=int(floor((p.y-LY)/RP)),col=int(floor((p.x-FX)/PX+.5));
+ [loop]for(int k=0;k<6;k++){int down=k>2?1:0;int r=row+down,n=col+k-down*3-1;int at=r*int(GB.x)+n;if(n<0||n>=int(GB.x)||r<int(WO.z)||r>int(WO.z+GB.y)||at>=int(L.w))continue;int s=at&63;int i=int(SL[s].y);if(i<0)continue;OY=LY+RP*float(r);float2 o=org(s),c=mid(s);if(abs(p.x-c.x)>74.||p.y<OY-34.||p.y>OY+122.)continue;G=s;if(i<5)ink(s);float3 g0=g;
   float h=lift(i)*.56;float2 v=(c-L.xy);float m=length(v);v*=min(h/HZ*1.5,22./max(m,1.));v=lerp(float2(1.5,3.)*h*.16,v,L.z);
   float2 q=(p-o)/Z;float pen=(1.2+length(v)*.20+h*.12)/Z;float ds=shape(i,q-v/Z);
   float sh=1.-smoothstep(-pen,pen*1.25,ds);float ao=exp(-max(shape(i,q-float2(.3,.8)),0.)/(i==2?5.:1.3));
@@ -87,7 +91,7 @@ float3 seen(float2 p){float3 g=desk(p,MAG);if(MIX<.004)return g;
 // The fifteen states at true size. ST: lift, opacity, colour row, horizontal centre.
 float4 cell(int i,float2 u,float row){u=clamp(u,.5/CELL,1.-.5/CELL);return A.SampleLevel(LS,float2((float(i)+u.x)/15.,(u.y+row)/2.),0);}
 float3 roles(float2 p,float3 c){
- if(abs(p.y-SY)>58.)return c;int n=int(floor((p.x-ST[0].w)/62.+.5));
+ if(abs(p.y-SY)>58.)return c;int n=int(floor((p.x-GB.z)/GB.w+.5));
  for(int k=-1;k<=1;k++){int i=n+k;if(i<0||i>14)continue;float4 t=ST[i];float2 o=float2(t.w,SY-7.*t.x+(1.-t.y)*14.);float s=46.*(1.+.16*t.x);
   float2 v=float2(t.w,SY)-L.xy;v=v/max(length(v),1.)*(2.2+5.*t.x)*L.z+float2(0.,.6);float b=(1.5+2.5*t.x)/s;float a=0.;float2 u=(p-o-v)/s+.5;
   if(all(abs(u-.5)<.5+b*2.)){for(int j=0;j<12;j++){float g=float(j)*2.4;float2 w=u+float2(cos(g),sin(g))*sqrt((float(j)+.5)/12.)*b*1.5;if(all(abs(w-.5)<.5))a+=cell(i,w,t.z).a;}c*=1.-a/12.*lerp(.36,.75,D)*t.y;}}

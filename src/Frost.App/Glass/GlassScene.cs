@@ -1,12 +1,29 @@
 namespace Frost.App.Glass;
 
 // What the window is showing: the lamp, the shelves of skins, the drop of glass and the springs that move them. No drawing and no Windows calls.
-// Skins stand side by side, nine to a shelf and three shelves in view; only a fourth shelf makes them scroll.
+// Skins stand side by side on shelves. The window decides how many fit on one; see Arrange. Only when they would get too small do the shelves scroll.
 // Skins and the glass live in shelf coordinates; subtracting the rail's position from y gives window coordinates. The lamp is always in window coordinates.
 internal sealed class GlassScene
 {
-    public const double Width=1120,Height=720,Line=80,StateLine=548,Pitch=116,First=96,Shelf=146,Unit=1.4,Glass=59;
-    public const int Columns=9,Visible=3,Slots=Columns*(Visible+1);
+    public const double Unit=1.4,Glass=59,Least=.8,Most=1.6;
+    // The closest the skins may stand, and what the window needs around them: both sides together, above the first line and below the last shelf.
+    private const double Near=116,Deep=146,Sides=192,Above=80,Below=202;
+    // How many pictures the shader can hold; a power of two, as a skin's place is its number within it.
+    public const int Slots=64;
+    // The size everything is laid out in. The window shows it Zoom times as large.
+    public double Width{get;private set;}=1120;
+    public double Height{get;private set;}=720;
+    public double Zoom{get;private set;}=1;
+    public double Line{get;private set;}
+    public double Shelf{get;private set;}
+    public double Pitch{get;private set;}
+    public double First{get;private set;}
+    public double StateLine{get;private set;}
+    public double StatePitch{get;private set;}
+    public int Columns{get;private set;}
+    public int Visible{get;private set;}
+    public double Bottom=>Line+Shelf*Visible;
+    public double StateAt(int role)=>Width/2+StatePitch*(role-7);
     public static readonly string[] Roles=["Normal","Link","Text","Busy","Working","Help","Precision","Move","Unavailable","Vertical","Horizontal","DiagonalNWSE","DiagonalNESW","Handwriting","Alternate"];
     public static readonly string[] RoleNames=["正常","链接","文本","忙","后台忙","帮助","精确选择","移动","不可用","上下调整","左右调整","斜向调整","反斜调整","手写","候选"];
     // The six house colours of the drawn shapes: light, light2, dark, dark2, main, plate, glow, hand dark, fold dark
@@ -22,8 +39,8 @@ internal sealed class GlassScene
     ];
     private static readonly float[][] Palettes=Inks.Select(ink=>ink.SelectMany(hex=>new[]{Channel(hex,1),Channel(hex,3),Channel(hex,5),1f}).ToArray()).ToArray();
     private static float Channel(string hex,int at)=>Convert.ToInt32(hex.Substring(at,2),16)/255f;
-    public static double Rest(int index)=>First+Pitch*(index%Columns);
-    public static double Top(int index)=>Line+Shelf*(index/Columns);
+    public double Rest(int index)=>First+Pitch*(index%Columns);
+    public double Top(int index)=>Line+Shelf*(index/Columns);
 
     private struct Spring
     {
@@ -56,12 +73,12 @@ internal sealed class GlassScene
     public Skin Strip=>Skins[lens];
     public int Colour=>Strip.Find(Wish);
     public int OldColour=>Strip.Find(OldWish);
-    private int Shelves=>(Skins.Count+Columns-1)/Columns;
+    public int Shelves=>(Skins.Count+Columns-1)/Columns;
     public double Furthest=>Shelf*Math.Max(0,Shelves-Visible);
     public double Scrolled=>rail.At;
     public (double X,double Y) Place(int index)=>(places[index].At,Top(index)-rail.At);
     // One for the shelves in view, fading to nothing before a shelf reaches the colours above or the states below.
-    public static double Presence(double y)=>Math.Clamp((Math.Min(y-Line,Line+Shelf*(Visible-1)-y)+110)/90,0,1);
+    public double Presence(double y)=>Math.Clamp((Math.Min(y-Line,Line+Shelf*(Visible-1)-y)+110)/90,0,1);
     private (double X,double Y) origin;
     private (bool Held,double OffsetX,double OffsetY,double StartX,double StartY,bool Moved) drag;
     private (bool Held,double Start,double From,bool Moved) pan;
@@ -72,8 +89,21 @@ internal sealed class GlassScene
     public GlassScene(IReadOnlyList<Skin> skins,int family,string wish,bool isDark)
     {
         if(skins.Count==0)throw new InvalidDataException("No skins are installed.");
-        Skins=skins;places=Enumerable.Range(0,skins.Count).Select(i=>new Spring{At=Rest(i)}).ToArray();Family=family;lens=Math.Max(0,family);Wish=OldWish=wish;Dark=isDark;dark=isDark?1:0;
-        Land(lens);railTo=Math.Clamp(Shelf*(lens/Columns-1),0,Furthest);rail.Put(railTo);
+        Skins=skins;places=new Spring[skins.Count];Family=family;lens=Math.Max(0,family);Wish=OldWish=wish;Dark=isDark;dark=isDark?1:0;
+        Arrange(Width,Height);
+    }
+    // Takes the columns that let the skins be largest with every one of them in view. Below Least the size holds and the shelves scroll instead.
+    public void Arrange(double width,double height)
+    {
+        double best=0;int count=Skins.Count;Columns=1;
+        for(int n=1;n<=count;n++){double fits=Math.Min(width/(Sides+Near*(n-1)),height/(Above+Below+Deep*((count+n-1)/n)));if(fits>=best-1e-9){best=fits;Columns=n;}}
+        Zoom=Math.Clamp(best,Least,Most);Width=width/Zoom;Height=height/Zoom;if(best<Least)Columns=Math.Clamp((int)((Width-Sides)/Near+1e-6)+1,1,Math.Min(count,Slots/2));
+        double room=Height-Above-Below;Visible=Math.Clamp((int)(room/Deep+1e-6),1,Shelves);if(Columns*(Visible+1)>Slots&&count>Slots)Visible=Math.Max(1,Slots/Columns-1);
+        // What is left over first loosens the shelves, then goes above, between and below.
+        Shelf=Math.Clamp(room/Visible,Deep,176);double spare=Math.Max(0,room-Shelf*Visible);Line=Above+spare*.3;StateLine=Height-172-spare*.35;
+        Pitch=Math.Clamp((Width-Sides)/Math.Max(1,Columns-1),Math.Min(Near,Width/Columns),156);First=(Width-Pitch*(Columns-1))/2;StatePitch=Math.Clamp((Width-100)/14,30,62);
+        for(int i=0;i<places.Length;i++)places[i].Put(Rest(i));
+        railTo=Math.Clamp(Shelf*(lens/Columns-Visible/2),0,Furthest);rail.Put(railTo);Land(lens);if(!Inside){lampX.Put(Width/2);lampY.Put(Height*.32);}Cancel();
     }
     private static int Palette(Skin skin,string colour)=>Math.Max(0,Array.IndexOf(House,skin.Colours[skin.Find(colour)].Id));
     // The moon hangs from the line like the others, instead of sitting across it.
@@ -92,7 +122,7 @@ internal sealed class GlassScene
     public bool OverGlass(double x,double y)=>Family>=0&&Math.Sqrt(Math.Pow(x-headX.At,2)+Math.Pow(y+rail.At-headY.At,2))<radius.At*Seen;
     public void Grab(double x,double y){squash.Speed-=1.6;drag=(true,headX.At-x,headY.At-y-rail.At,x,y,false);}
     // With more shelves than fit, they can be pulled up and down.
-    public bool PanStart(double x,double y){if(Furthest==0||y<50||y>505)return false;pan=(true,y,rail.At,false);return true;}
+    public bool PanStart(double x,double y){if(Furthest==0||y<50||y>Bottom-13)return false;pan=(true,y,rail.At,false);return true;}
     public void Drag(double x,double y)
     {
         if(drag.Held&&Math.Abs(x-drag.StartX)+Math.Abs(y-drag.StartY)>5)drag.Moved=true;if(!pan.Held)return;if(Math.Abs(y-pan.Start)>5)pan.Moved=true;
@@ -109,9 +139,9 @@ internal sealed class GlassScene
     public void Step(double seconds)
     {
         double dt=Math.Min(.034,seconds);Clock+=dt;double t=Clock;
-        double goalX=Inside?MouseX:560+Math.Sin(t*.42-1.15)*400,goalY=Inside?MouseY:230+Math.Cos(t*.61)*130,s=Inside?120:9,d=Inside?21:6;
+        double goalX=Inside?MouseX:Width*(.5+Math.Sin(t*.42-1.15)*.357),goalY=Inside?MouseY:Height*(.32+Math.Cos(t*.61)*.18),s=Inside?120:9,d=Inside?21:6;
         // Holding the glass near the top or bottom walks the shelves along under it.
-        if(Dragging&&Furthest>0){double push=MouseY>470?(MouseY-470)/50:MouseY<90?(MouseY-90)/50:0;railTo=Math.Clamp(railTo+Math.Clamp(push,-1,1)*760*dt,0,Furthest);}
+        if(Dragging&&Furthest>0){double low=Bottom-48,high=Line+10,push=MouseY>low?(MouseY-low)/50:MouseY<high?(MouseY-high)/50:0;railTo=Math.Clamp(railTo+Math.Clamp(push,-1,1)*760*dt,0,Furthest);}
         double target=Rest(lens),height=Middle(lens),size=Family>=0&&t>.5?Glass+(drag.Held?3:0):0;double Across()=>Math.Clamp(MouseX+drag.OffsetX,Rest(0),Rest(Columns-1));double Down()=>Math.Clamp(MouseY+drag.OffsetY+rail.At,Line+20,Line+Shelf*(Shelves-1)+36);
         for(int n=0;n<4;n++)
         {
@@ -127,7 +157,7 @@ internal sealed class GlassScene
         if(Still)
         {
             rail.Put(railTo);if(Dragging){target=Across();height=Down();}
-            lampX.Put(Inside?MouseX:560);lampY.Put(Inside?MouseY:230);lampPower=1;headX.Put(target);tailX.Put(target);headY.Put(height);tailY.Put(height);radius.Put(Family>=0?Glass:0);squash.Put(0);mix=Role>0?1:0;dark=Dark?1:0;
+            lampX.Put(Inside?MouseX:Width/2);lampY.Put(Inside?MouseY:Height*.32);lampPower=1;headX.Put(target);tailX.Put(target);headY.Put(height);tailY.Put(height);radius.Put(Family>=0?Glass:0);squash.Put(0);mix=Role>0?1:0;dark=Dark?1:0;
             for(int i=0;i<places.Length;i++)places[i].Put(Rest(i)+(Family>=0&&i/Columns==lens/Columns&&Math.Abs(i-lens)==1?Nudge*(i-lens):0));
         }
         if(Role>0)Shown=Role;
@@ -136,10 +166,10 @@ internal sealed class GlassScene
     // Which skins can be seen, each keeping one place in the picture array for as long as it stays in view.
     public IEnumerable<(int Skin,int Slot)> InView()
     {
-        int first=FirstShelf*Columns;for(int i=first;i<Math.Min(first+Slots,Skins.Count);i++)yield return(i,i%Slots);
+        int first=FirstShelf*Columns;for(int i=first;i<Math.Min(first+Columns*(Visible+1),Skins.Count);i++)yield return(i,i%Slots);
     }
     private int FirstShelf=>Math.Max(0,(int)Math.Floor(rail.At/Shelf+.001));
-    public const int Floats=596;
+    public const int Floats=828;
     private readonly float[] values=new float[Floats];
     // The layout of cbuffer Scene in Scene.hlsl.
     public float[] Constants(double scale,int cell)
@@ -147,19 +177,19 @@ internal sealed class GlassScene
         var v=values;double t=Still?0:Clock,gap=Math.Sqrt(Math.Pow(headX.At-tailX.At,2)+Math.Pow(headY.At-tailY.At,2)),r=Math.Max(0,radius.At*Seen);
         void Put(int row,double a,double b,double c,double d){v[row*4]=(float)a;v[row*4+1]=(float)b;v[row*4+2]=(float)c;v[row*4+3]=(float)d;}
         Put(0,Width,Height,scale,dark);Put(1,t,Line-rail.At,1.4,mix);Put(2,30+(Still?0:9*Math.Sin(t*1.5)),wave<0||Still?1e5:(Clock-wave)*1500,cell,StateLine);
-        Put(3,lampX.At,lampY.At,lampPower,0);Put(4,headX.At,headY.At-rail.At,r,squash.At);Put(5,tailX.At,tailY.At-rail.At,gap<4?0:r*Math.Clamp(.8-gap/420,.16,.8),0);Put(6,origin.X,origin.Y,FirstShelf,Shelves);
-        for(int i=0;i<Slots;i++)Put(7+i,-9999,-1,0,0);
+        Put(3,lampX.At,lampY.At,lampPower,Skins.Count);Put(4,headX.At,headY.At-rail.At,r,squash.At);Put(5,tailX.At,tailY.At-rail.At,gap<4?0:r*Math.Clamp(.8-gap/420,.16,.8),0);Put(6,origin.X,origin.Y,FirstShelf,Shelves);Put(7,Pitch,First,Shelf,Line);Put(8,Columns,Visible,StateAt(0),StatePitch);
+        for(int i=0;i<Slots;i++)Put(9+i,-9999,-1,0,0);
         foreach(var (index,slot) in InView())
         {
             var skin=Skins[index];if(!skin.Ready)continue;bool sheet=skin.Kind==Skin.Sheet;var (x,y)=Place(index);
-            Put(7+slot,x,skin.Kind,sheet?slot*3:Palette(skin,OldWish)*8+Palette(skin,Wish),Presence(y));Put(43+slot,skin.MiddleX,skin.MiddleY,sheet?skin.Hotspot[0]:0,sheet?skin.Hotspot[1]:0);
+            Put(9+slot,x,skin.Kind,sheet?slot*3:Palette(skin,OldWish)*8+Palette(skin,Wish),Presence(y));Put(73+slot,skin.MiddleX,skin.MiddleY,sheet?skin.Hotspot[0]:0,sheet?skin.Hotspot[1]:0);
         }
-        if(Strip.Kind==Skin.Sheet){var light=Strip.Colours[Colour].Light;Put(79,Channel(light,1),Channel(light,3),Channel(light,5),0);}else{var main=Palettes[Palette(Strip,Wish)];Put(79,main[16],main[17],main[18],0);}
-        for(int i=0;i<6;i++)Palettes[i].CopyTo(v,320+36*i);
+        if(Strip.Kind==Skin.Sheet){var light=Strip.Colours[Colour].Light;Put(137,Channel(light,1),Channel(light,3),Channel(light,5),0);}else{var main=Palettes[Palette(Strip,Wish)];Put(137,main[16],main[17],main[18],0);}
+        for(int i=0;i<6;i++)Palettes[i].CopyTo(v,552+36*i);
         for(int i=0;i<15;i++)
         {
-            double x=126+62*i,appear=Still?1:1-Math.Pow(1-Math.Clamp((Clock-.55-i*.028)/.5,0,1),3);bool reached=wave<0||Still||Math.Sqrt(Math.Pow(x-origin.X,2)+Math.Pow(StateLine-origin.Y,2))<(Clock-wave)*1500;
-            Put(134+i,lift[i],appear,reached?1:0,x);
+            double x=StateAt(i),appear=Still?1:1-Math.Pow(1-Math.Clamp((Clock-.55-i*.028)/.5,0,1),3);bool reached=wave<0||Still||Math.Sqrt(Math.Pow(x-origin.X,2)+Math.Pow(StateLine-origin.Y,2))<(Clock-wave)*1500;
+            Put(192+i,lift[i],appear,reached?1:0,x);
         }
         return v;
     }

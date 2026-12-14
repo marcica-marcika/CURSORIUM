@@ -67,32 +67,34 @@ public partial class GlassWindow:Window
         for(int i=0;i<skins.Count;i++)
         {
             int index=i;var item=new RadioButton{Style=(Style)FindResource("Family"),Content=skins[i].Name,Tag=skins[i].Note,GroupName="family",RenderTransform=new TranslateTransform()};
-            AutomationProperties.SetName(item,skins[i].Name+"，"+skins[i].Note);Canvas.SetLeft(item,-GlassScene.Pitch/2);Canvas.SetTop(item,-24);item.MouseEnter+=(_,_)=>{hovered=index;Describe();};item.MouseLeave+=(_,_)=>{if(hovered==index)hovered=-1;Describe();};item.Checked+=(_,_)=>{if(!marking)PickFamily(index);};families.Add(item);FamilyRow.Children.Add(item);
+            AutomationProperties.SetName(item,skins[i].Name+"，"+skins[i].Note);Canvas.SetTop(item,-24);item.MouseEnter+=(_,_)=>{hovered=index;Describe();};item.MouseLeave+=(_,_)=>{if(hovered==index)hovered=-1;Describe();};item.Checked+=(_,_)=>{if(!marking)PickFamily(index);};families.Add(item);FamilyRow.Children.Add(item);
         }
         for(int i=0;i<15;i++)
         {
-            int index=i;var state=new Button{Style=(Style)FindResource("Plain"),Width=62,Height=72,IsTabStop=i==0};AutomationProperties.SetName(state,GlassScene.RoleNames[i]);Canvas.SetLeft(state,95+62*i);Canvas.SetTop(state,512);
+            int index=i;var state=new Button{Style=(Style)FindResource("Plain"),Height=72,IsTabStop=i==0};AutomationProperties.SetName(state,GlassScene.RoleNames[i]);
             state.MouseEnter+=(_,_)=>ShowRole(index);state.MouseLeave+=(_,_)=>ShowRole(0);
             state.GotKeyboardFocus+=(_,_)=>{if(InputManager.Current.MostRecentInputDevice is KeyboardDevice)ShowRole(index);};state.LostKeyboardFocus+=(_,_)=>ShowRole(0);states.Add(state);StateRow.Children.Add(state);
         }
-        Roving(FamilyRow,()=>families.Cast<Control>().ToList(),PickFamily,GlassScene.Columns);Roving(ColourRow,()=>colours.Cast<Control>().ToList(),PickColour);Roving(StateRow,()=>states.Cast<Control>().ToList(),_=>{});
+        Roving(FamilyRow,()=>families.Cast<Control>().ToList(),PickFamily,()=>scene.Columns);Roving(ColourRow,()=>colours.Cast<Control>().ToList(),PickColour);Roving(StateRow,()=>states.Cast<Control>().ToList(),_=>{});
         LengthSlider.Tag=new Amount("拖尾","像素");DurationSlider.Tag=new Amount("停留","毫秒");
         commit=new(){Interval=TimeSpan.FromMilliseconds(180)};commit.Tick+=(_,_)=>{commit.Stop();_=Commit();};
         quiet=new(){Interval=TimeSpan.FromSeconds(6)};quiet.Tick+=(_,_)=>{quiet.Stop();Message.Text="";};
         foreach(var slider in new[]{LengthSlider,DurationSlider}){slider.ValueChanged+=AmountChanged;slider.SizeChanged+=(_,_)=>Measure(slider);Scrub(slider);}
-        Refresh();
+        Arrange();Refresh();
         _=Task.Run(()=>{foreach(var skin in skins.OrderBy(s=>Math.Abs(skins.IndexOf(s)-Math.Max(0,family))))try{skin.Prepare();}catch(Exception ex){Storage.Log("Skin picture: "+skin.Id+": "+ex.Message);}});
 
         Table.PreviewMouseMove+=(_,e)=>{var p=e.GetPosition(Table);scene.MouseX=p.X;scene.MouseY=p.Y;scene.Inside=true;scene.Drag(p.X,p.Y);Wake();};PreviewKeyDown+=(_,_)=>Wake();
         Table.MouseLeave+=(_,_)=>{if(!Table.IsMouseCaptured)scene.Inside=false;};
         Table.PreviewMouseLeftButtonDown+=(_,e)=>{var p=e.GetPosition(Table);bool glass=scene.OverGlass(p.X,p.Y);if(!glass&&!scene.PanStart(p.X,p.Y))return;if(!Table.CaptureMouse()){scene.Cancel();return;}if(glass)scene.Grab(p.X,p.Y);e.Handled=true;};
-        Table.PreviewMouseWheel+=(_,e)=>{Wake();if(scene.Furthest>0&&e.GetPosition(Table).Y<505){scene.Turn(-Math.Sign(e.Delta));e.Handled=true;}};
+        Table.PreviewMouseWheel+=(_,e)=>{Wake();if(scene.Furthest>0&&e.GetPosition(Table).Y<scene.Bottom-13){scene.Turn(-Math.Sign(e.Delta));e.Handled=true;}};
         Table.PreviewMouseLeftButtonUp+=(_,e)=>{if(!Table.IsMouseCaptured)return;var p=e.GetPosition(Table);int chosen=scene.Release(p.X,p.Y);Table.ReleaseMouseCapture();if(chosen>=0)PickFamily(chosen);e.Handled=true;};
         Table.LostMouseCapture+=(_,e)=>{if(e.OriginalSource!=Table)return;scene.Cancel();scene.Inside=Table.IsMouseOver;};
-        Table.MouseLeftButtonDown+=(_,e)=>{if(e.ButtonState==MouseButtonState.Pressed)DragMove();};
+        Table.MouseLeftButtonDown+=(_,e)=>{if(e.ClickCount==2){LargeClicked(this,e);return;}if(e.ButtonState!=MouseButtonState.Pressed)return;if(WindowState==WindowState.Maximized)held=e.GetPosition(Frame);else DragMove();};
+        Table.MouseMove+=(_,e)=>Pull(e);Table.MouseLeftButtonUp+=(_,_)=>held=null;
+        Frame.SizeChanged+=(_,_)=>{Wake();Arrange();if(attached)Show(0);};
 
-        SourceInitialized+=(_,_)=>Dress();DpiChanged+=(_,_)=>Fit();IsVisibleChanged+=(_,_)=>Run();StateChanged+=(_,_)=>Run();Activated+=(_,_)=>{Wake();if(!applying&&!commit.IsEnabled&&!rehearsal)Refresh();};
-        Closing+=(_,e)=>{if(!rehearsal&&System.Windows.Application.Current is App{Exiting:false}){e.Cancel=true;Hide();}};Closed+=(_,_)=>Release();
+        SourceInitialized+=(_,_)=>Dress();DpiChanged+=(_,_)=>Dispatcher.BeginInvoke(Inset);IsVisibleChanged+=(_,_)=>{Run();if(!IsVisible)Remember();};StateChanged+=(_,_)=>{Run();Inset();};Activated+=(_,_)=>{Wake();if(!applying&&!commit.IsEnabled&&!rehearsal)Refresh();};
+        Closing+=(_,e)=>{Remember();if(!rehearsal&&System.Windows.Application.Current is App{Exiting:false}){e.Cancel=true;Hide();}};Closed+=(_,_)=>Release();
         SystemEvents.UserPreferenceChanged+=PreferenceChanged;
     }
 
@@ -110,7 +112,7 @@ public partial class GlassWindow:Window
         loading=true;
         try
         {
-            var (family,colour)=Current();if(family!=scene.Family)scene.Pick(family);if(colour!=null&&colour!=scene.Wish)scene.Tint(colour,560,30);
+            var (family,colour)=Current();if(family!=scene.Family)scene.Pick(family);if(colour!=null&&colour!=scene.Wish)scene.Tint(colour,scene.Width/2,30);
             var effects=studio.State.Applied.Effects;
             if(family>=0){LengthSlider.Value=effects.TrailEnabled?effects.Length:0;DurationSlider.Value=effects.Duration;clickMode=effects.ClickEffect=="off"||!effects.ClickHalo?2:effects.ClickEffect=="ring"?1:0;}
             else if(studio.State.Applied.CursorThemeId!="system")Say("现在用的是另一套指针，挑一款就会换过来");
@@ -164,7 +166,7 @@ public partial class GlassWindow:Window
     }
     internal void ShowRole(int role)
     {
-        if(scene.Dragging)return;scene.Role=role;if(role>0){StateName.Text=GlassScene.RoleNames[role];((TranslateTransform)StateName.RenderTransform).X=66+62*role;}
+        if(scene.Dragging)return;scene.Role=role;if(role>0){StateName.Text=GlassScene.RoleNames[role];((TranslateTransform)StateName.RenderTransform).X=scene.StateAt(role)-60;}
         StateName.BeginAnimation(OpacityProperty,new DoubleAnimation(role>0?1:0,TimeSpan.FromMilliseconds(scene.Still?0:150)));
     }
     private void AmountChanged(object sender,RoutedPropertyChangedEventArgs<double> e){Measure((Slider)sender);if(!loading&&scene.Family>=0)Later();}
@@ -224,9 +226,9 @@ public partial class GlassWindow:Window
     }
 
     // ---- keyboard and sliders
-    private static void Roving(Panel owner,Func<List<Control>> all,Action<int> chosen,int columns=1)=>owner.PreviewKeyDown+=(_,e)=>
+    private static void Roving(Panel owner,Func<List<Control>> all,Action<int> chosen,Func<int>? shelf=null)=>owner.PreviewKeyDown+=(_,e)=>
     {
-        var items=all();int step=e.Key switch{Key.Right=>1,Key.Left=>-1,Key.Down=>columns,Key.Up=>-columns,_=>0},at=items.FindIndex(i=>i.IsKeyboardFocusWithin);if(step==0||at<0)return;
+        var items=all();int columns=shelf?.Invoke()??1;int step=e.Key switch{Key.Right=>1,Key.Left=>-1,Key.Down=>columns,Key.Up=>-columns,_=>0},at=items.FindIndex(i=>i.IsKeyboardFocusWithin);if(step==0||at<0)return;
         int next=at+step;if(columns>1&&Math.Abs(step)>1){if(next<0||next>=items.Count&&at/columns==(items.Count-1)/columns){e.Handled=true;return;}next=Math.Min(next,items.Count-1);}next=(next+items.Count)%items.Count;for(int i=0;i<items.Count;i++)items[i].IsTabStop=i==next;chosen(next);items[next].Focus();e.Handled=true;
     };
     private static void Scrub(Slider slider)
@@ -240,11 +242,19 @@ public partial class GlassWindow:Window
 
     // ---- window
     private void MinimizeClicked(object sender,RoutedEventArgs e)=>WindowState=WindowState.Minimized;
+    private void LargeClicked(object sender,RoutedEventArgs e){held=null;WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;}
+    // Pulling a full-screen window loose: it takes its own size again under the hand.
+    private void Pull(MouseEventArgs e)
+    {
+        if(held is not {} from)return;if(e.LeftButton!=MouseButtonState.Pressed||WindowState!=WindowState.Maximized){held=null;return;}var at=e.GetPosition(Frame);if((at-from).Length<5)return;
+        held=null;double part=at.X/Frame.ActualWidth;var screen=PresentationSource.FromVisual(this)!.CompositionTarget.TransformFromDevice.Transform(Frame.PointToScreen(at));
+        WindowState=WindowState.Normal;Left=screen.X-ActualWidth*part;Top=screen.Y-Math.Min(at.Y,ActualHeight/2);if(Mouse.LeftButton==MouseButtonState.Pressed)DragMove();
+    }
     private void CloseClicked(object sender,RoutedEventArgs e)=>Close();
     private void Dress()
     {
-        WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=0,ResizeBorderThickness=new(0),GlassFrameThickness=new(0,0,0,1),UseAeroCaptionButtons=false,CornerRadius=new(0)});
-        int corner=2;DwmSetWindowAttribute(new WindowInteropHelper(this).Handle,33,ref corner,4);Fit();Paint(false);
+        WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=0,ResizeBorderThickness=new(7),GlassFrameThickness=new(0,0,0,1),UseAeroCaptionButtons=false,CornerRadius=new(0)});
+        int corner=2;DwmSetWindowAttribute(new WindowInteropHelper(this).Handle,33,ref corner,4);Recall();Paint(false);
     }
     private static bool SystemIsDark(){using var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");return key?.GetValue("AppsUseLightTheme") is int light&&light==0;}
     private void PreferenceChanged(object sender,UserPreferenceChangedEventArgs e)=>Dispatcher.BeginInvoke(()=>{if(closed||rehearsal)return;scene.Still=!SystemParameters.ClientAreaAnimation;bool dark=SystemIsDark();if(dark!=scene.Dark)SetDark(dark);});
@@ -258,12 +268,48 @@ public partial class GlassWindow:Window
         }
         var handle=new WindowInteropHelper(this).Handle;if(handle!=IntPtr.Zero){int flag=scene.Dark?1:0;DwmSetWindowAttribute(handle,20,ref flag,4);}
     }
-    // Smaller screens get the whole window smaller rather than a cut one.
-    private void Fit()
+    // ---- size
+    private sealed record Shape(double Width,double Height,bool Large);
+    private static string ShapeFile=>Path.Combine(Storage.Root,"glass-window.json");
+    private Shape? kept;
+    private Point? held;
+    private DateTime sized;
+    // The size from last time, never larger than the screen it opens on.
+    private void Recall()
     {
-        double scale=1;var info=new Native.MonitorInfo{Size=Marshal.SizeOf<Native.MonitorInfo>(),Device=""};
-        if(Native.GetMonitorInfo(Native.MonitorFromWindow(new WindowInteropHelper(this).Handle,2),ref info)){double dpi=VisualTreeHelper.GetDpi(this).DpiScaleX;scale=Math.Min(1,Math.Min(info.Work.Width/dpi/1140,info.Work.Height/dpi/740));}
-        Table.LayoutTransform=scale<1?new ScaleTransform(scale,scale):Transform.Identity;Width=GlassScene.Width*scale;Height=GlassScene.Height*scale;
+        if(rehearsal)return;
+        try{if(File.Exists(ShapeFile))kept=System.Text.Json.JsonSerializer.Deserialize<Shape>(File.ReadAllText(ShapeFile));}catch(Exception ex){Storage.Log("Window size: "+ex.Message);}
+        double width=kept?.Width??Width,height=kept?.Height??Height;if(!double.IsFinite(width+height)||width<MinWidth||height<MinHeight){width=1120;height=720;}
+        if(Monitor() is {} info){double dpi=VisualTreeHelper.GetDpi(this).DpiScaleX;width=Math.Min(width,info.Work.Width/dpi-20);height=Math.Min(height,info.Work.Height/dpi-20);}
+        Width=width;Height=height;if(kept?.Large==true)WindowState=WindowState.Maximized;
+    }
+    private void Remember()
+    {
+        if(rehearsal||closed)return;var normal=RestoreBounds;bool plain=WindowState==WindowState.Normal;double width=plain?ActualWidth:normal.Width,height=plain?ActualHeight:normal.Height;if(!double.IsFinite(width+height)||width<MinWidth||height<MinHeight)return;
+        var now=new Shape(Math.Round(width),Math.Round(height),WindowState==WindowState.Maximized);if(now==kept)return;try{Storage.Write(ShapeFile,now);kept=now;}catch(Exception ex){Storage.Log("Window size: "+ex.Message);}
+    }
+    private Native.MonitorInfo? Monitor()
+    {
+        var info=new Native.MonitorInfo{Size=Marshal.SizeOf<Native.MonitorInfo>(),Device=""};return Native.GetMonitorInfo(Native.MonitorFromWindow(new WindowInteropHelper(this).Handle,2),ref info)?info:null;
+    }
+    [StructLayout(LayoutKind.Sequential)] private struct Edges{public int Left,Top,Right,Bottom;}
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window,out Edges edges);
+    // Windows lets a full-screen window hang a few pixels over every side of the screen; what is shown stays inside.
+    private void Inset()
+    {
+        bool large=WindowState==WindowState.Maximized;LargeSign.Data=Geometry.Parse(large?"M0.5,2.5 H7.5 V9.5 H0.5 Z M2.5,2.5 V0.5 H9.5 V7.5 H7.5":"M0.5,0.5 H9.5 V9.5 H0.5 Z");AutomationProperties.SetName(LargeButton,large?"还原大小":"最大化");
+        if(!large){Frame.Margin=new(0);return;}if(Monitor() is not {} info||!GetWindowRect(new WindowInteropHelper(this).Handle,out var edges))return;double dpi=VisualTreeHelper.GetDpi(this).DpiScaleX;double Over(int pixels)=>Math.Max(0,pixels)/dpi;
+        Frame.Margin=new(Over(info.Work.Left-edges.Left),Over(info.Work.Top-edges.Top),Over(edges.Right-info.Work.Left-info.Work.Width),Over(edges.Bottom-info.Work.Top-info.Work.Height));
+    }
+    // Puts the words and the places to click where the scene has put the pictures.
+    private void Arrange()
+    {
+        if(Frame.ActualWidth>0&&Frame.ActualHeight>0)scene.Arrange(Frame.ActualWidth,Frame.ActualHeight);
+        Table.Width=scene.Width;Table.Height=scene.Height;Table.LayoutTransform=new ScaleTransform(scene.Zoom,scene.Zoom);
+        foreach(var family in families){family.Width=scene.Pitch;Canvas.SetLeft(family,-scene.Pitch/2);}
+        for(int i=0;i<states.Count;i++){states[i].Width=scene.StatePitch;Canvas.SetLeft(states[i],scene.StateAt(i)-scene.StatePitch/2);Canvas.SetTop(states[i],scene.StateLine-36);}
+        StateName.Margin=new(0,scene.StateLine+42,0,0);((TranslateTransform)StateName.RenderTransform).X=scene.StateAt(scene.Shown)-60;Message.Margin=new(0,scene.Height-98,0,0);Message.MaxWidth=scene.Width-160;
+        Bar.Margin=new(0,scene.Line-8,14,0);Bar.Height=scene.Shelf*scene.Visible-18;if(scene.Furthest==0)Bar.Opacity=0;sized=DateTime.UtcNow;
     }
 
     // ---- drawing
@@ -281,23 +327,28 @@ public partial class GlassWindow:Window
         double idle=(DateTime.UtcNow-awake).TotalSeconds;if(idle>60){asleep=true;Run();return;}
         bool resting=!scene.Inside&&idle>3;if(resting&&(skip=!skip))return;
         double passed=last==TimeSpan.MinValue?.016:(now-last).TotalSeconds;last=now;
-        try{Frame(passed);}
-        catch(Exception ex){Storage.Log("Glass window: "+ex);Picture.Source=null;device?.Dispose();device=null;asleep=true;Run();Failed?.Invoke(ex);return;}
+        if(!Show(passed))return;
         if(passed>.2||resting)return;counted++;if(passed>.024)slow++;if(counted>=60){if(slow>30&&quality>.5)quality=Math.Max(.5,quality*.8);counted=slow=0;}
     }
-    internal void Frame(double seconds)
+    private bool Show(double passed)
     {
-        scene.Step(seconds);for(int i=0;i<skins.Count;i++){var (x,y)=scene.Place(i);var move=(TranslateTransform)families[i].RenderTransform;move.X=x;move.Y=y;double seen=GlassScene.Presence(y);families[i].Opacity=seen;families[i].IsHitTestVisible=seen>.5;}
-        if(scene.Furthest>0){double all=Bar.ActualHeight,part=all*GlassScene.Visible*GlassScene.Shelf/(GlassScene.Visible*GlassScene.Shelf+scene.Furthest);Thumb.Height=part;((TranslateTransform)Thumb.RenderTransform).Y=(all-part)*Math.Clamp(scene.Scrolled/scene.Furthest,0,1);Bar.Opacity=1;}
+        try{Step(passed);return true;}
+        catch(Exception ex){Storage.Log("Glass window: "+ex);Picture.Source=null;device?.Dispose();device=null;asleep=true;Run();Failed?.Invoke(ex);return false;}
+    }
+    internal void Step(double seconds)
+    {
+        scene.Step(seconds);for(int i=0;i<skins.Count;i++){var (x,y)=scene.Place(i);var move=(TranslateTransform)families[i].RenderTransform;move.X=x;move.Y=y;double seen=scene.Presence(y);families[i].Opacity=seen;families[i].IsHitTestVisible=seen>.5;}
+        if(scene.Furthest>0){double all=Bar.Height,part=all*scene.Visible/scene.Shelves;Thumb.Height=part;((TranslateTransform)Thumb.RenderTransform).Y=(all-part)*Math.Clamp(scene.Scrolled/scene.Furthest,0,1);Bar.Opacity=1;}
         if(device?.Lost==true){Picture.Source=null;device.Dispose();device=null;}
         if(device==null)
         {
             var made=device=new(Embedded("Scene.vs"),Embedded("Scene.ps"),GlassScene.Floats*4);made.Image.IsFrontBufferAvailableChanged+=(_,_)=>{if(made==device&&made.Image.IsFrontBufferAvailable)made.Attach();};
-            made.SizeArt(Lens);made.SizeObjects(Skin.Kept,GlassScene.Slots*3);Picture.Source=made.Image;stripKey=default;lensKey=default;Array.Clear(slotKeys);cell=0;
+            made.SizeArt(Lens);made.SizeObjects(Skin.Kept,Math.Min(GlassScene.Slots,skins.Count)*3);Picture.Source=made.Image;stripKey=default;lensKey=default;Array.Clear(slotKeys);cell=0;
         }
-        double full=VisualTreeHelper.GetDpi(this).DpiScaleX*(Table.LayoutTransform is ScaleTransform fit?fit.ScaleX:1),scale=Math.Max(.5,(rehearsal?Math.Max(full,Sharpness):full)*quality);
-        device.Resize((int)Math.Round(GlassScene.Width*scale),(int)Math.Round(GlassScene.Height*scale));
-        int wanted=2*(int)Math.Round(46*scale);if(wanted!=cell){cell=wanted;device.SizeAtlas(cell);stripKey=default;}
+        double full=VisualTreeHelper.GetDpi(this).DpiScaleX*scene.Zoom,scale=Math.Max(.5,(rehearsal?Math.Max(full,Sharpness*scene.Zoom):full)*quality);
+        device.Resize((int)Math.Round(scene.Width*scale),(int)Math.Round(scene.Height*scale));
+        int wanted=2*(int)Math.Round(46*scale);// While an edge is being pulled the states keep the size they were drawn at; they are drawn anew once it rests.
+        if(wanted!=cell&&(cell==0||(DateTime.UtcNow-sized).TotalMilliseconds>160)){cell=wanted;device.SizeAtlas(cell);stripKey=default;}
         Objects();Strip();Magnified();device.Draw(scene.Constants(scale,cell));
     }
     // Skins drawn from pictures take a place in the array while they are in view.

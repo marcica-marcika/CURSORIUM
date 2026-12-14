@@ -134,7 +134,7 @@ public sealed class App:System.Windows.Application
     {
         if(isolatedTest||glassUnavailable){ShowAdvanced();return;}
         if(glass==null){glass=new(studio);glass.Failed+=ex=>{glassUnavailable=true;glass.Hide();ShowAdvanced();};MainWindow=glass;}
-        glass.Refresh();glass.Show();glass.WindowState=WindowState.Normal;glass.Activate();
+        glass.Refresh();glass.Show();if(glass.WindowState==WindowState.Minimized)SystemCommands.RestoreWindow(glass);glass.Activate();
     }
     private void ShowAdvanced(){if(panel==null){panel=new(studio,engine!,theme);MainWindow=panel;}panel.Refresh();panel.Show();panel.WindowState=WindowState.Normal;panel.Activate();}
     public void ExitApp(int exitCode=0)
