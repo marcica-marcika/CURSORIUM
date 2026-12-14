@@ -1,0 +1,26 @@
+{
+  "Id": "song",
+  "Name": "宋刻",
+  "Note": "每个状态是宋体字的一笔",
+  "Click": "衬角",
+  "Order": 60,
+  "Shape": "sheet",
+  "Hotspot": [8, 7],
+  "Rates": { "Busy": 3, "Working": 3 },
+  "Colours": [
+    {
+      "Id": "ink",
+      "Name": "墨",
+      "Theme": "song-ink",
+      "Light": "#4A4C52",
+      "Dark": "#121212"
+    },
+    {
+      "Id": "white",
+      "Name": "白",
+      "Theme": "song-white",
+      "Light": "#FFFFFF",
+      "Dark": "#D8D8DA"
+    }
+  ]
+}

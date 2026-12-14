@@ -1,0 +1,25 @@
+{
+  "Id": "rings",
+  "Name": "年轮",
+  "Note": "一圈一圈往里收",
+  "Click": "年轮",
+  "Order": 170,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "oak",
+      "Name": "橡木",
+      "Theme": "rings-oak",
+      "Light": "#F0D9AE",
+      "Dark": "#7A4A26"
+    }
+  ]
+}

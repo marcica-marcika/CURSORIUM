@@ -1,0 +1,25 @@
+{
+  "Id": "metro",
+  "Name": "换乘",
+  "Note": "三条线交汇的那一站",
+  "Click": "到站",
+  "Order": 190,
+  "Shape": "sheet",
+  "Hotspot": [
+    10,
+    10
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "lines",
+      "Name": "三线",
+      "Theme": "metro-lines",
+      "Light": "#C2257B",
+      "Dark": "#1F9D55"
+    }
+  ]
+}

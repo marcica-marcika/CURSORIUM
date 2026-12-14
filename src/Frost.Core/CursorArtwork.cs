@@ -91,14 +91,19 @@ public static class CursorArtwork
     }
     public static byte[] CreateCur(CursorRole role, int frame = 0, bool dark = false)
     {
-        var images = Sizes.Select(s => {var image=Render(role,s,frame);return Dib(dark?DarkPalette(image):image,s);}).ToArray();
+        return PackCur(s=>{var image=Render(role,s,frame);return dark?DarkPalette(image):image;},role.HotX/32,role.HotY/32);
+    }
+    // Shared writer for every original theme. Hotspots are fractions of the image size.
+    internal static byte[] PackCur(Func<int,BitmapSource> render,double hotX,double hotY)
+    {
+        var images = Sizes.Select(s => Dib(render(s),s)).ToArray();
         using var stream = new MemoryStream(); using var w = new BinaryWriter(stream);
         w.Write((ushort)0); w.Write((ushort)2); w.Write((ushort)Sizes.Length);
         int offset = 6 + 16 * Sizes.Length;
         for(int i=0;i<Sizes.Length;i++)
         {
             int s=Sizes[i]; w.Write((byte)s); w.Write((byte)s); w.Write((byte)0); w.Write((byte)0);
-            w.Write((ushort)Math.Round(role.HotX*s/32)); w.Write((ushort)Math.Round(role.HotY*s/32));
+            w.Write((ushort)Math.Round(hotX*s)); w.Write((ushort)Math.Round(hotY*s));
             w.Write(images[i].Length); w.Write(offset); offset += images[i].Length;
         }
         foreach(var bytes in images) w.Write(bytes);
@@ -137,6 +142,15 @@ public static class CursorArtwork
         using var frames=new MemoryStream();frames.Write(Encoding.ASCII.GetBytes("fram"));
         for(int i=0;i<24;i++)frames.Write(Chunk("icon",CreateCur(role,i,dark)));
         using var body=new MemoryStream();body.Write(Encoding.ASCII.GetBytes("ACON"));body.Write(Chunk("anih",header.ToArray()));body.Write(Chunk("LIST",frames.ToArray()));
+        return Chunk("RIFF",body.ToArray());
+    }
+    internal static byte[] PackAni(byte[][] frames,uint[] rates)
+    {
+        using var header=new MemoryStream();using(var w=new BinaryWriter(header,Encoding.UTF8,true))
+        { foreach(uint v in new uint[]{36,(uint)frames.Length,(uint)frames.Length,0,0,32,1,rates[0],1}) w.Write(v); }
+        using var timing=new MemoryStream();using(var w=new BinaryWriter(timing,Encoding.UTF8,true))foreach(var rate in rates)w.Write(rate);
+        using var list=new MemoryStream();list.Write(Encoding.ASCII.GetBytes("fram"));foreach(var frame in frames)list.Write(Chunk("icon",frame));
+        using var body=new MemoryStream();body.Write(Encoding.ASCII.GetBytes("ACON"));body.Write(Chunk("anih",header.ToArray()));body.Write(Chunk("rate",timing.ToArray()));body.Write(Chunk("LIST",list.ToArray()));
         return Chunk("RIFF",body.ToArray());
     }
     public static void Generate(string output,bool dark=false)

@@ -40,7 +40,7 @@ public partial class MainWindow:Window
         Discover.FavoritesChanged+=()=>{library=ThemeLibraryPreferences.Load();BindThemeCards();};
         Discover.OpenOwned+=item=>{studio.Catalog.Reload();BindCatalog();if(item.Type=="cursor"){Navigation.SelectedIndex=1;ThemeBox.SelectedItem=studio.Catalog.Find(item.Id);Draft.CursorThemeId=item.Id;Draft.CursorPackageSha256=studio.Catalog.Find(item.Id).ManagedDownload?studio.Catalog.Find(item.Id).PackageSha256:null;UpdateThemePreview();Changed();}else{Navigation.SelectedIndex=2;TrailBox.SelectedItem=TrailBox.Items.Cast<TrailPreset>().First(p=>p.Id==item.Id);}};
         Discover.PreviewBoundsChanged+=bounds=>{if(Navigation.SelectedIndex==0)engine.PreviewBounds=bounds is Rect r?new Native.Rect{Left=(int)r.Left,Top=(int)r.Top,Right=(int)r.Right,Bottom=(int)r.Bottom}:null;};
-        NavVersionLabel.Text="v1.6.0 · Foundation preview";
+        NavVersionLabel.Text="v1.8.0";
         try{preferences=UiPreferences.Load();}catch(Exception ex){Storage.Log(ex.ToString());Notify(ex.Message,true);}
         try{library=ThemeLibraryPreferences.Load();}catch(Exception ex){Storage.Log(ex.ToString());Notify(ex.Message,true);}
         LibraryFilter.SelectedItem=LibraryFilter.Items.Cast<ComboBoxItem>().FirstOrDefault(i=>(string)i.Tag==library.Filter)??LibraryFilter.Items[0];
@@ -227,7 +227,7 @@ public partial class MainWindow:Window
         TrailBox.SelectedItem=TrailBox.Items.Cast<TrailPreset>().FirstOrDefault(p=>p.Renderer==s.TrailEffect&&p.Length==s.Length&&p.Duration==s.Duration&&p.Opacity==s.Opacity&&p.Particles==s.Particles&&p.Color.Equals(s.Color,StringComparison.OrdinalIgnoreCase))??TrailBox.Items.Cast<TrailPreset>().FirstOrDefault(p=>p.Id==s.TrailEffect);TrailCards.SelectedItem=TrailBox.SelectedItem;
         RemoveTrailButton.IsEnabled=TrailBox.SelectedItem is TrailPreset p&&p.ManagedDownload;
         EnabledCheck.IsChecked=s.Enabled;TrailCheck.IsChecked=s.TrailEnabled;LengthSlider.Value=s.Length;DurationSlider.Value=s.Duration;OpacitySlider.Value=s.Opacity*100;ParticleSlider.Value=s.Particles;ColorInput.Text=s.Color;
-        ClickBox.SelectedIndex=s.ClickEffect=="off"||!s.ClickHalo?0:s.ClickEffect=="ring"?2:1;ClickDurationSlider.Value=s.HaloDuration;ClickRadiusSlider.Value=s.ClickRadius;ClickOpacitySlider.Value=s.ClickOpacity*100;
+        ClickBox.SelectedIndex=s.ClickHalo?Math.Max(0,Array.IndexOf(Settings.ClickIds,s.ClickEffect)):0;ClickDurationSlider.Value=s.HaloDuration;ClickRadiusSlider.Value=s.ClickRadius;ClickOpacitySlider.Value=s.ClickOpacity*100;
         UpdateParameterAvailability();
         FullscreenCheck.IsChecked=s.PauseFullscreen;PowerCheck.IsChecked=s.PowerSaving;FpsBox.SelectedIndex=s.FrameRate>=120?1:0;StartupCheck.IsChecked=StartupRegistration.Enabled;
         RestoreButton.IsEnabled=theme.HasBackup;ready=wasReady;UpdateThemePreview();Preview.Update(s);UpdateDraftStatus();
@@ -322,7 +322,7 @@ public partial class MainWindow:Window
         UpdatePageHeader();
         UpdatePreviewBounds();
     }
-    private void ThemeChanged(object s,SelectionChangedEventArgs e){if(!ready||ThemeBox.SelectedItem is not CursorTheme selected)return;Draft.CursorThemeId=selected.Id;Draft.CursorPackageSha256=selected.ManagedDownload?selected.PackageSha256:null;bool was=ready;ready=false;ThemeCards.SelectedItem=ThemeCards.Items.Cast<ThemeCardView>().FirstOrDefault(t=>t.Theme.Id==selected.Id);ready=was;UpdateThemePreview();Changed();}
+    private void ThemeChanged(object s,SelectionChangedEventArgs e){if(!ready||ThemeBox.SelectedItem is not CursorTheme selected)return;Draft.CursorThemeId=selected.Id;Draft.CursorPackageSha256=selected.ManagedDownload?selected.PackageSha256:null;bool was=ready;ready=false;ThemeCards.SelectedItem=ThemeCards.Items.Cast<ThemeCardView>().FirstOrDefault(t=>t.Theme.Id==selected.Id);ready=was;if(selected.Motion!=null){selected.Motion.Apply(Draft.Effects);LoadControls();}UpdateThemePreview();Changed();}
     private void ThemeCardChanged(object s,SelectionChangedEventArgs e){if(ready&&ThemeCards.SelectedItem is ThemeCardView card)ThemeBox.SelectedItem=card.Theme;}
     private void TrailChanged(object s,SelectionChangedEventArgs e){if(!ready||TrailBox.SelectedItem is not TrailPreset selected)return;selected.Apply(Draft.Effects);LoadControls();Changed();}
     private void TrailCardChanged(object s,SelectionChangedEventArgs e){if(ready&&TrailCards.SelectedItem is TrailPreset selected)TrailBox.SelectedItem=selected;}

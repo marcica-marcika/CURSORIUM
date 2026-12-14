@@ -1,0 +1,52 @@
+{
+  "Id": "eclipse",
+  "Name": "月食",
+  "Note": "圆心就是点击处",
+  "Click": "光弧",
+  "Order": 40,
+  "Shape": "eclipse",
+  "Colours": [
+    {
+      "Id": "klein",
+      "Name": "克莱因蓝",
+      "Theme": "eclipse-klein",
+      "Light": "#EEF2FF",
+      "Dark": "#1F3FE0"
+    },
+    {
+      "Id": "mono",
+      "Name": "黑白",
+      "Theme": "eclipse-mono",
+      "Light": "#FFFFFF",
+      "Dark": "#4A4C52"
+    },
+    {
+      "Id": "cinnabar",
+      "Name": "朱砂",
+      "Theme": "eclipse-cinnabar",
+      "Light": "#FFE9E1",
+      "Dark": "#D22A1A"
+    },
+    {
+      "Id": "turquoise",
+      "Name": "松石",
+      "Theme": "eclipse-turquoise",
+      "Light": "#F3E3C3",
+      "Dark": "#0F6B56"
+    },
+    {
+      "Id": "champagne",
+      "Name": "香槟金",
+      "Theme": "eclipse-champagne",
+      "Light": "#FFF6DF",
+      "Dark": "#A9803A"
+    },
+    {
+      "Id": "violet",
+      "Name": "雾紫",
+      "Theme": "eclipse-violet",
+      "Light": "#F4ECFF",
+      "Dark": "#6B43C4"
+    }
+  ]
+}

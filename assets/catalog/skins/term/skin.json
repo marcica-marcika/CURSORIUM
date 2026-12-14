@@ -1,0 +1,25 @@
+{
+  "Id": "term",
+  "Name": "终端",
+  "Note": "黑底绿字的提示符",
+  "Click": "光标块",
+  "Order": 230,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "green",
+      "Name": "绿字",
+      "Theme": "term-green",
+      "Light": "#3DDC84",
+      "Dark": "#14171A"
+    }
+  ]
+}

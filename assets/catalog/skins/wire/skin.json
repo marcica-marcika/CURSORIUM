@@ -1,0 +1,25 @@
+{
+  "Id": "wire",
+  "Name": "铁丝",
+  "Note": "一根铁丝弯到底",
+  "Click": "圆环",
+  "Order": 70,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "steel",
+      "Name": "铁",
+      "Theme": "wire-steel",
+      "Light": "#ECEAE4",
+      "Dark": "#1B1C1F"
+    }
+  ]
+}

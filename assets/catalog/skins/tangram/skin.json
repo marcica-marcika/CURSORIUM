@@ -1,0 +1,25 @@
+{
+  "Id": "tangram",
+  "Name": "拼板",
+  "Note": "换个摆法就换个状态",
+  "Click": "三角",
+  "Order": 100,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 4,
+    "Working": 4
+  },
+  "Colours": [
+    {
+      "Id": "wood",
+      "Name": "松绿",
+      "Theme": "tangram-wood",
+      "Light": "#D98A2B",
+      "Dark": "#1F4A3C"
+    }
+  ]
+}

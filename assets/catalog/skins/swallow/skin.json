@@ -1,0 +1,32 @@
+{
+  "Id": "swallow",
+  "Name": "燕",
+  "Note": "喙尖就是点击处",
+  "Click": "弧线",
+  "Order": 110,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    8
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "ink",
+      "Name": "墨",
+      "Theme": "swallow-ink",
+      "Light": "#4A4C52",
+      "Dark": "#14171D"
+    },
+    {
+      "Id": "white",
+      "Name": "白",
+      "Theme": "swallow-white",
+      "Light": "#FFFFFF",
+      "Dark": "#D8D8DA"
+    }
+  ]
+}

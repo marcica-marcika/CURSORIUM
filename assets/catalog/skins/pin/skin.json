@@ -1,0 +1,25 @@
+{
+  "Id": "pin",
+  "Name": "大头针",
+  "Note": "一根针，一颗红珠",
+  "Click": "针脚",
+  "Order": 80,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "红",
+      "Theme": "pin-red",
+      "Light": "#D5311E",
+      "Dark": "#1A1B1E"
+    }
+  ]
+}

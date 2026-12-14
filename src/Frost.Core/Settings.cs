@@ -20,6 +20,12 @@ public sealed class Settings
     public string ClickEffect {get;set;}="halo";
     public double ClickOpacity {get;set;}=.55;
     public double ClickRadius {get;set;}=23;
+    public static readonly string[] TrailIds=["comet","minimal","neon","stardust","needle","ribbon","shadow","wake"];
+    public static readonly string[] ClickIds=["off","halo","ring","ticks","corners","press","arc","outline"];
+    public static bool IsTrail(string? id)=>Array.IndexOf(TrailIds,id)>=0;
+    public static bool IsClick(string? id)=>Array.IndexOf(ClickIds,id)>=0;
+    // Colour of the first tick in the watch-hand click effect.
+    public string AccentColor {get;set;}="#FF5A1F";
     public string Preset {get;set;}="Standard";
     public int FrameRate {get;set;}=60;
     public bool PowerSaving {get;set;}
@@ -36,16 +42,17 @@ public sealed class Settings
         Length=Clamp(Length,10,360,110);Duration=Clamp(Duration,80,900,260);Opacity=Clamp(Opacity,.05,.85,.4);
         Particles=Math.Clamp(Particles,0,24);HaloDuration=Clamp(HaloDuration,80,500,180);FrameRate=FrameRate>=120?120:60;
         ClickOpacity=Clamp(ClickOpacity,.05,.85,.55);ClickRadius=Clamp(ClickRadius,8,60,23);
-        if(TrailEffect is not ("comet" or "minimal" or "neon" or "stardust"))TrailEffect="comet";
-        if(ClickEffect is not ("off" or "halo" or "ring"))ClickEffect="halo";
+        if(!IsTrail(TrailEffect))TrailEffect="comet";
+        if(!IsClick(ClickEffect))ClickEffect="halo";
         if(!ValidColor(Color))Color="#91DEFF";
+        if(!ValidColor(AccentColor))AccentColor="#FF5A1F";
     }
     public static bool ValidColor(string? value)=>value!=null&&System.Text.RegularExpressions.Regex.IsMatch(value,"^#[0-9a-fA-F]{6}$");
     public Settings Clone(){var copy=new Settings();copy.CopyFrom(this);return copy;}
     public void CopyFrom(Settings value)
     {
         SchemaVersion=value.SchemaVersion;Enabled=value.Enabled;TrailEnabled=value.TrailEnabled;TrailEffect=value.TrailEffect;Length=value.Length;Duration=value.Duration;Opacity=value.Opacity;Particles=value.Particles;Color=value.Color;
-        ClickHalo=value.ClickHalo;HaloDuration=value.HaloDuration;ClickEffect=value.ClickEffect;ClickOpacity=value.ClickOpacity;ClickRadius=value.ClickRadius;
+        ClickHalo=value.ClickHalo;HaloDuration=value.HaloDuration;ClickEffect=value.ClickEffect;ClickOpacity=value.ClickOpacity;ClickRadius=value.ClickRadius;AccentColor=value.AccentColor;
         Preset=value.Preset;FrameRate=value.FrameRate;PowerSaving=value.PowerSaving;PauseFullscreen=value.PauseFullscreen;
     }
     private static double Clamp(double value,double min,double max,double fallback)=>double.IsFinite(value)?Math.Clamp(value,min,max):fallback;
@@ -66,6 +73,12 @@ public static class StartupRegistration
 {
     private const string KeyPath=@"Software\Microsoft\Windows\CurrentVersion\Run",Name="FrostWhiteComet";
     public static bool Enabled{get{if(!DistributionProfile.Current.UsesCommunityInstaller)return false;using var key=Registry.CurrentUser.OpenSubKey(KeyPath);return key?.GetValue(Name)!=null;}}
+    // True only when the entry starts this copy; an entry left by a removed install starts nothing.
+    public static bool Starts(string executable)
+    {
+        if(!DistributionProfile.Current.UsesCommunityInstaller)return false;using var key=Registry.CurrentUser.OpenSubKey(KeyPath);
+        return key?.GetValue(Name) is string command&&command.Contains("\""+executable+"\"",StringComparison.OrdinalIgnoreCase);
+    }
     public static void Set(bool enabled,string executable)
     {
         if(!DistributionProfile.Current.UsesCommunityInstaller)throw new InvalidOperationException("Login startup registration is not enabled for this distribution channel.");

@@ -38,6 +38,18 @@ public static class Native
     [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)]public static extern bool GetUserObjectInformation(IntPtr handle,int index,IntPtr info,uint length,out uint needed);
     [DllImport("user32.dll")] [return:MarshalAs(UnmanagedType.Bool)]public static extern bool SetPhysicalCursorPos(int x,int y);
     public static void Check(bool success,string operation){if(!success)throw new Win32Exception(Marshal.GetLastWin32Error(),operation);}
+    // The same size Windows keeps for Settings > Accessibility > Mouse pointer. 0x2029 applies it at once.
+    public static int CursorSize()
+    {
+        using var key=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\Cursors");return key?.GetValue("CursorBaseSize") is int size&&size>0?size:32;
+    }
+    public static void SetCursorSize(int size)
+    {
+        DistributionProfile.DemandNativeWrites();if(size is <32 or >256)throw new ArgumentOutOfRangeException(nameof(size));
+        using(var key=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Control Panel\Cursors"))key.SetValue("CursorBaseSize",size,Microsoft.Win32.RegistryValueKind.DWord);
+        using(var key=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Accessibility"))key.SetValue("CursorSize",size/16-1,Microsoft.Win32.RegistryValueKind.DWord);
+        Check(SystemParametersInfo(0x2029,0,(IntPtr)size,1),"Windows could not change the cursor size");
+    }
     public static void ReloadCursors()=>Check(SystemParametersInfo(0x57,0,IntPtr.Zero,2),"Windows could not reload the cursor scheme");
     // LoadCursorFromFile returns a shared handle. LoadImage without LR_SHARED gives us an owned handle.
     public static IntPtr LoadOwnedCursor(string path)

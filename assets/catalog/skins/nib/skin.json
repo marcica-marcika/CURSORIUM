@@ -1,0 +1,25 @@
+{
+  "Id": "nib",
+  "Name": "笔尖",
+  "Note": "写到哪，点到哪",
+  "Click": "墨圈",
+  "Order": 140,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "gold",
+      "Name": "金尖蓝墨",
+      "Theme": "nib-gold",
+      "Light": "#DDB765",
+      "Dark": "#2447A8"
+    }
+  ]
+}

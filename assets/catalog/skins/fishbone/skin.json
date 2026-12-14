@@ -1,0 +1,25 @@
+{
+  "Id": "fishbone",
+  "Name": "鱼骨",
+  "Note": "等一会儿，鱼就吃完了",
+  "Click": "涟漪",
+  "Order": 150,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "bone",
+      "Name": "骨白",
+      "Theme": "fishbone-bone",
+      "Light": "#F4EEDF",
+      "Dark": "#5E7F9E"
+    }
+  ]
+}

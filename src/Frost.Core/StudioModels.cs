@@ -21,6 +21,8 @@ public sealed class CursorTheme
     public string PackageSha256 {get;set;}="";
     public string Version {get;set;}="";
     public bool ManagedDownload {get;set;}
+    // Trail and click effect designed together with this cursor.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ThemeMotion? Motion {get;set;}
     public Dictionary<string,string> InheritedRoles {get;set;}=new();
     public List<ThemeSourceFile> SourceFiles {get;set;}=new();
     [JsonIgnore] public int NativeRoleCount=>IsSystem?0:Roles.Count-InheritedRoles.Count;
@@ -31,6 +33,25 @@ public sealed class CursorTheme
     [JsonIgnore] public bool IsSystem=>Id=="system";
     public string Resource(string role)=>ThemeCatalog.SafeResource(DirectoryPath,Roles[role]);
     public override string ToString()=>Name;
+}
+
+public sealed class ThemeMotion
+{
+    public string TrailEffect {get;set;}="needle";
+    public double Length {get;set;}=150;
+    public double Duration {get;set;}=300;
+    public double Opacity {get;set;}=.85;
+    public string Color {get;set;}="#4F74FF";
+    public string ClickEffect {get;set;}="ticks";
+    public string AccentColor {get;set;}="#FF5A1F";
+    public double HaloDuration {get;set;}=420;
+    public double ClickRadius {get;set;}=30;
+    public double ClickOpacity {get;set;}=.85;
+    public void Apply(Settings s)
+    {
+        s.TrailEffect=TrailEffect;s.Length=Length;s.Duration=Duration;s.Opacity=Opacity;s.Particles=0;s.Color=Color;s.Preset="Custom";
+        s.ClickHalo=ClickEffect!="off";s.ClickEffect=ClickEffect;s.AccentColor=AccentColor;s.HaloDuration=HaloDuration;s.ClickRadius=ClickRadius;s.ClickOpacity=ClickOpacity;s.Normalize();
+    }
 }
 
 public sealed class ThemeSourceFile
@@ -63,7 +84,7 @@ public sealed class TrailPreset:System.ComponentModel.INotifyPropertyChanged
     public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     public void Validate()
     {
-        if(SchemaVersion!=1||!RemoteResource.ValidId(Id)||string.IsNullOrWhiteSpace(Name)||Name.Length>100||Renderer is not ("comet" or "minimal" or "neon" or "stardust")||!Settings.ValidColor(Color)||!double.IsFinite(Length)||Length is <10 or >360||!double.IsFinite(Duration)||Duration is <80 or >900||!double.IsFinite(Opacity)||Opacity is <.05 or >.85||Particles is <0 or >24)throw new InvalidDataException("Invalid trail preset.");
+        if(SchemaVersion!=1||!RemoteResource.ValidId(Id)||string.IsNullOrWhiteSpace(Name)||Name.Length>100||!Settings.IsTrail(Renderer)||!Settings.ValidColor(Color)||!double.IsFinite(Length)||Length is <10 or >360||!double.IsFinite(Duration)||Duration is <80 or >900||!double.IsFinite(Opacity)||Opacity is <.05 or >.85||Particles is <0 or >24)throw new InvalidDataException("Invalid trail preset.");
     }
     public void Apply(Settings settings)
     {
@@ -78,10 +99,10 @@ public sealed class EffectCatalog
     public static EffectCatalog Load(string path)
     {
         var result=JsonSerializer.Deserialize<EffectCatalog>(File.ReadAllText(path),Storage.Json)??throw new InvalidDataException("Empty effect catalog.");
-        if(result.SchemaVersion!=1||result.Trails.Count!=4||result.Trails.Select(p=>p.Id).Distinct().Count()!=4)throw new InvalidDataException("Unsupported effect catalog.");
+        if(result.SchemaVersion!=1||result.Trails.Count!=Settings.TrailIds.Length||result.Trails.Select(p=>p.Id).Distinct().Count()!=Settings.TrailIds.Length)throw new InvalidDataException("Unsupported effect catalog.");
         foreach(var p in result.Trails)
         {
-            if(p.Id is not ("comet" or "minimal" or "neon" or "stardust")||!Settings.ValidColor(p.Color)||!double.IsFinite(p.Length)||p.Length<10||p.Length>360||!double.IsFinite(p.Duration)||p.Duration<80||p.Duration>900||!double.IsFinite(p.Opacity)||p.Opacity<.05||p.Opacity>.85||p.Particles<0||p.Particles>24)
+            if(!Settings.IsTrail(p.Id)||!Settings.ValidColor(p.Color)||!double.IsFinite(p.Length)||p.Length<10||p.Length>360||!double.IsFinite(p.Duration)||p.Duration<80||p.Duration>900||!double.IsFinite(p.Opacity)||p.Opacity<.05||p.Opacity>.85||p.Particles<0||p.Particles>24)
                 throw new InvalidDataException("Invalid effect preset: "+p.Id);
         }
         return result;

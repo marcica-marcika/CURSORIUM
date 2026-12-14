@@ -1,0 +1,25 @@
+{
+  "Id": "bug",
+  "Name": "Bug",
+  "Note": "它还在爬",
+  "Click": "踩一下",
+  "Order": 270,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "lime",
+      "Name": "青柠",
+      "Theme": "bug-lime",
+      "Light": "#B7D433",
+      "Dark": "#23262B"
+    }
+  ]
+}

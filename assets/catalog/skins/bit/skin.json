@@ -1,0 +1,25 @@
+{
+  "Id": "bit",
+  "Name": "一比特",
+  "Note": "只有黑和白，明暗靠网点",
+  "Click": "方角",
+  "Order": 90,
+  "Shape": "sheet",
+  "Hotspot": [
+    8.3,
+    8.3
+  ],
+  "Rates": {
+    "Busy": 8,
+    "Working": 8
+  },
+  "Colours": [
+    {
+      "Id": "bw",
+      "Name": "黑白",
+      "Theme": "bit-bw",
+      "Light": "#FFFFFF",
+      "Dark": "#000000"
+    }
+  ]
+}

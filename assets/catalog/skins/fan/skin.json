@@ -1,0 +1,25 @@
+{
+  "Id": "fan",
+  "Name": "折扇",
+  "Note": "收起、半开、全开",
+  "Click": "扇形",
+  "Order": 130,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "plum",
+      "Name": "绛紫",
+      "Theme": "fan-plum",
+      "Light": "#E9D9BC",
+      "Dark": "#7A2E48"
+    }
+  ]
+}

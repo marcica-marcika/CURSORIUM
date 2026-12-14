@@ -1,0 +1,25 @@
+{
+  "Id": "key",
+  "Name": "钥匙",
+  "Note": "齿尖就是点击处",
+  "Click": "锁孔",
+  "Order": 200,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "patina",
+      "Name": "铜绿",
+      "Theme": "key-patina",
+      "Light": "#8CC7B4",
+      "Dark": "#2E7767"
+    }
+  ]
+}

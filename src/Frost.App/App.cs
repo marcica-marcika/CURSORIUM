@@ -5,12 +5,16 @@ using System.Windows;
 using Frost.Core;
 using Forms=System.Windows.Forms;
 
+using Frost.App.Glass;
+
 namespace Frost.App;
 public sealed class App:System.Windows.Application
 {
     private Settings settings=null!;
     private TrailEngine? engine;
     private MainWindow? panel;
+    private Glass.GlassWindow? glass;
+    private bool glassUnavailable;
     private Forms.NotifyIcon? tray;
     private Forms.ToolStripMenuItem? enabledItem;
     private Forms.ToolStripMenuItem? pauseItem;
@@ -31,11 +35,11 @@ public sealed class App:System.Windows.Application
             int i=Array.IndexOf(args,"--test-data-root");if(!args.Contains("--isolated-test")||i<0||i+1>=args.Length)return 2;
             Storage.UseTestingRoot(args[i+1]);Storage.Write(Path.Combine(Storage.Root,"foundation-probe.json"),ProductIdentity.Describe());return 0;
         }
-        isolatedTest=args.Contains("--isolated-test")&&(args.Contains("--self-test")||args.Contains("--benchmark")||args.Contains("--state-probe")||args.Contains("--ui-review")||args.Contains("--collection-review")||args.Contains("--export-library")||args.Contains("--export-covers")||args.Contains("--verify-library-public")||args.Contains("--verify-library")||args.Contains("--audit-library")||args.Contains("--prepare-library")||args.Contains("--discover-review"));
+        isolatedTest=args.Contains("--isolated-test")&&(args.Contains("--self-test")||args.Contains("--benchmark")||args.Contains("--state-probe")||args.Contains("--ui-review")||args.Contains("--collection-review")||args.Contains("--export-library")||args.Contains("--export-covers")||args.Contains("--verify-library-public")||args.Contains("--verify-library")||args.Contains("--audit-library")||args.Contains("--prepare-library")||args.Contains("--discover-review")||args.Contains("--glass-review"));
         if(args.Contains("--stability-review")){if(!args.Contains("--isolated-test"))return 2;isolatedTest=true;}
         if(args.Contains("--tray-lifecycle-review")){if(!args.Contains("--isolated-test"))return 2;isolatedTest=true;}
         stateProbe=args.Contains("--state-probe");
-        if((args.Contains("--self-test")||args.Contains("--benchmark")||args.Contains("--state-probe")||args.Contains("--ui-review")||args.Contains("--collection-review")||args.Contains("--export-library")||args.Contains("--export-covers")||args.Contains("--verify-library-public")||args.Contains("--verify-library")||args.Contains("--audit-library")||args.Contains("--prepare-library")||args.Contains("--discover-review"))&&!isolatedTest)return 2;
+        if((args.Contains("--self-test")||args.Contains("--benchmark")||args.Contains("--state-probe")||args.Contains("--ui-review")||args.Contains("--collection-review")||args.Contains("--export-library")||args.Contains("--export-covers")||args.Contains("--verify-library-public")||args.Contains("--verify-library")||args.Contains("--audit-library")||args.Contains("--prepare-library")||args.Contains("--discover-review")||args.Contains("--glass-review"))&&!isolatedTest)return 2;
         if(isolatedTest)
         {
             int rootIndex=Array.IndexOf(args,"--test-data-root");
@@ -63,6 +67,11 @@ public sealed class App:System.Windows.Application
             if(args.Contains("--export-covers")){int i=Array.IndexOf(args,"--export-covers");LibraryPublisher.ExportCovers(args[i+1],args[i+2]);return 0;}
             if(args.Contains("--export-library")){int i=Array.IndexOf(args,"--export-library");LibraryPublisher.Export(args[i+1],args[i+2],args[i+3]);return 0;}
             if(args.Contains("--restore-theme")){StudioService.RestoreSavedState(new ThemeService());return 0;}
+            if(args.Contains("--apply-theme"))
+            {
+                var service=new StudioService(AppContext.BaseDirectory,new ThemeService());var next=service.State.Applied.Clone();
+                next.CursorThemeId=args[Array.IndexOf(args,"--apply-theme")+1];next.CursorPackageSha256=null;service.Catalog.Find(next.CursorThemeId).Motion?.Apply(next.Effects);service.Apply(next);return 0;
+            }
             if(args.Contains("--state-probe"))
             {
                 var state=new StudioService(AppContext.BaseDirectory,new ThemeService());int reportIndex=Array.IndexOf(args,"--report");
@@ -77,11 +86,13 @@ public sealed class App:System.Windows.Application
     }
     private void Start(string[] args)
     {
-        DispatcherUnhandledException+=(_,e)=>{Storage.Log(e.Exception.ToString());e.Handled=true;MessageBox.Show("An error occurred. FROST will exit safely; the installed cursor theme remains.\n"+e.Exception.Message);ExitApp();};
+        DispatcherUnhandledException+=(_,e)=>{Storage.Log(e.Exception.ToString());e.Handled=true;MessageBox.Show("出了点问题，CURSORIUM 会先退出，已经装好的指针不受影响。\n"+e.Exception.Message,"CURSORIUM");ExitApp();};
         studio=new StudioService(AppContext.BaseDirectory,theme);settings=studio.LiveEffects;engine=new(settings);
         if(args.Contains("--benchmark")){_ = DesktopVerification.Benchmark(this,engine,args);return;}
         if(args.Contains("--tray-lifecycle-review")){CreateTray();_ = Listen();_ = TrayLifecycleVerification.Run(this,engine,args);return;}
         if(args.Contains("--tray")&&!isolatedTest){CreateTray();_ = Listen();return;}
+        if(args.Contains("--glass-review")){_ = GlassVerification.Run(this,studio,args);return;}
+        if(!isolatedTest){CreateTray();ShowPanel();_ = Listen();return;}
         panel=new(studio,engine,theme);MainWindow=panel;CreateTray();
         if(args.Contains("--stability-review")){_ = StabilityVerification.Run(this,engine,args);return;}
         if(args.Contains("--discover-review")){_ = DiscoverVerification.Run(this,args);return;}
@@ -98,7 +109,7 @@ public sealed class App:System.Windows.Application
             {
                 using var pipe=new NamedPipeServerStream(InstanceId,PipeDirection.In,1,PipeTransmissionMode.Byte,PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly);
                 await pipe.WaitForConnectionAsync(lifetime.Token);using var reader=new StreamReader(pipe);var command=await reader.ReadLineAsync(lifetime.Token);
-                if(command=="shutdown")ExitApp();else if(command=="restore"){studio.RestoreOriginal();panel?.RefreshRestoredCursor();}else ShowPanel();
+                if(command=="shutdown")ExitApp();else if(command=="restore"){studio.RestoreOriginal();panel?.RefreshRestoredCursor();glass?.Refresh();}else ShowPanel();
             }
             catch(OperationCanceledException){break;}
             catch(Exception ex){Storage.Log("IPC: "+ex.Message);await Task.Delay(200);}
@@ -106,21 +117,29 @@ public sealed class App:System.Windows.Application
     }
     private void CreateTray()
     {
-        var menu=new Forms.ContextMenuStrip();menu.Items.Add("Open CURSORIUM",null,(_,_)=>ShowPanel());
-        enabledItem=new Forms.ToolStripMenuItem("Enable desktop effects"){Checked=settings.Enabled};enabledItem.Click+=(_,_)=>
+        var menu=new Forms.ContextMenuStrip();menu.Items.Add("打开 CURSORIUM",null,(_,_)=>ShowPanel());
+        enabledItem=new Forms.ToolStripMenuItem("桌面动画"){Checked=settings.Enabled};enabledItem.Click+=(_,_)=>
         {
-            try{studio.SetEffectsEnabled(!settings.Enabled);panel?.RefreshAppliedToggle();RefreshTray();}catch(Exception ex){Storage.Log(ex.ToString());MessageBox.Show("Could not save effects state: "+ex.Message);}
+            try{studio.SetEffectsEnabled(!settings.Enabled);panel?.RefreshAppliedToggle();RefreshTray();}catch(Exception ex){Storage.Log(ex.ToString());MessageBox.Show("没能保存："+ex.Message,"CURSORIUM");}
         };menu.Items.Add(enabledItem);
-        pauseItem=new Forms.ToolStripMenuItem("Pause effects");pauseItem.Click+=(_,_)=>{engine!.PausedByUser=!engine.PausedByUser;RefreshTray();};menu.Items.Add(pauseItem);
-        menu.Items.Add("Restore original cursor theme",null,(_,_)=>{ShowPanel();panel?.RestoreWithConfirmation();});menu.Items.Add(new Forms.ToolStripSeparator());menu.Items.Add("Quit",null,(_,_)=>ExitApp());
+        pauseItem=new Forms.ToolStripMenuItem("暂停动画");pauseItem.Click+=(_,_)=>{engine!.PausedByUser=!engine.PausedByUser;RefreshTray();};menu.Items.Add(pauseItem);
+        menu.Items.Add("还原 Windows 指针",null,(_,_)=>{ShowPanel();if(glass?.IsVisible==true)_ =glass.Restore();else panel?.RestoreWithConfirmation();});
+        menu.Items.Add("导入和更多设置（旧界面）",null,(_,_)=>ShowAdvanced());menu.Items.Add(new Forms.ToolStripSeparator());menu.Items.Add("退出",null,(_,_)=>ExitApp());
         using var iconStream=File.OpenRead(Path.Combine(AppContext.BaseDirectory,"frost.ico"));
-        tray=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(iconStream),Text="CURSORIUM — Cursor & Motion Studio",ContextMenuStrip=menu,Visible=true};tray.DoubleClick+=(_,_)=>ShowPanel();
+        tray=new Forms.NotifyIcon{Icon=new System.Drawing.Icon(iconStream),Text="CURSORIUM",ContextMenuStrip=menu,Visible=true};tray.DoubleClick+=(_,_)=>ShowPanel();
     }
     public void RefreshTray(){if(enabledItem!=null)enabledItem.Checked=settings.Enabled;if(pauseItem!=null)pauseItem.Checked=engine?.PausedByUser==true;}
-    private void ShowPanel(){if(panel==null){panel=new(studio,engine!,theme);MainWindow=panel;}panel.Refresh();panel.Show();panel.WindowState=WindowState.Normal;panel.Activate();}
+    // The isolated checks drive the original window; everyone else gets the glass one unless this computer cannot draw it.
+    private void ShowPanel()
+    {
+        if(isolatedTest||glassUnavailable){ShowAdvanced();return;}
+        if(glass==null){glass=new(studio);glass.Failed+=ex=>{glassUnavailable=true;glass.Hide();ShowAdvanced();};MainWindow=glass;}
+        glass.Refresh();glass.Show();glass.WindowState=WindowState.Normal;glass.Activate();
+    }
+    private void ShowAdvanced(){if(panel==null){panel=new(studio,engine!,theme);MainWindow=panel;}panel.Refresh();panel.Show();panel.WindowState=WindowState.Normal;panel.Activate();}
     public void ExitApp(int exitCode=0)
     {
-        if(Exiting)return;Exiting=true;lifetime.Cancel();panel?.DisposeResources();engine?.Dispose();
-        if(tray!=null){tray.Visible=false;tray.Icon?.Dispose();tray.ContextMenuStrip?.Dispose();tray.Dispose();}panel?.Close();Shutdown(exitCode);
+        if(Exiting)return;Exiting=true;lifetime.Cancel();panel?.DisposeResources();glass?.DisposeResources();engine?.Dispose();
+        if(tray!=null){tray.Visible=false;tray.Icon?.Dispose();tray.ContextMenuStrip?.Dispose();tray.Dispose();}panel?.Close();glass?.Close();Shutdown(exitCode);
     }
 }

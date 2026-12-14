@@ -28,7 +28,7 @@ internal static class TrayLifecycleVerification
             Check(app.TrayMenu.Items.Count>=6,"Deferred shell retains real tray operations");
             if(args.Contains("--quit-without-panel"))
             {
-                ((System.Windows.Forms.ToolStripMenuItem)app.TrayMenu.Items[5]).PerformClick();
+                ((System.Windows.Forms.ToolStripMenuItem)app.TrayMenu.Items[app.TrayMenu.Items.Count-1]).PerformClick();
                 Check(app.Exiting&&!app.PanelCreated&&engine.Windows.Count==0,"Actual tray Quit releases overlays without ever constructing the shell");
                 Check(before==System.Text.Json.JsonSerializer.Serialize(new ThemeService().Snapshot().Cursors),"No-window tray exit preserves native cursor state");
                 Storage.Write(Path.Combine(output,"tray-lifecycle-report.json"),new{passed=true,error,started,ended=DateTimeOffset.UtcNow,checks,beforeShell=new{workingSet=memory,gdi,user},notes="Actual tray Quit before any UI creation; caller also waits for process exit."});passed=true;return;

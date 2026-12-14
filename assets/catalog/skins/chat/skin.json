@@ -1,0 +1,25 @@
+{
+  "Id": "chat",
+  "Name": "对话",
+  "Note": "对方正在输入",
+  "Click": "已读",
+  "Order": 250,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "blue",
+      "Name": "蓝",
+      "Theme": "chat-blue",
+      "Light": "#FFFFFF",
+      "Dark": "#2E6BE6"
+    }
+  ]
+}

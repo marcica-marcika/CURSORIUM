@@ -1,0 +1,25 @@
+{
+  "Id": "slab",
+  "Name": "厚切",
+  "Note": "切得厚一点",
+  "Click": "直角",
+  "Order": 210,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "butter",
+      "Name": "黄油",
+      "Theme": "slab-butter",
+      "Light": "#F6CB45",
+      "Dark": "#B67E1C"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Id": "chip",
+  "Name": "芯片",
+  "Note": "引脚一个个亮起来",
+  "Click": "触点",
+  "Order": 260,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "gold",
+      "Name": "黑金",
+      "Theme": "chip-gold",
+      "Light": "#D9A441",
+      "Dark": "#1D2422"
+    }
+  ]
+}

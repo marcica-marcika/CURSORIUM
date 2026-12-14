@@ -4,6 +4,10 @@
     { "Id": "comet", "Name": "Comet", "Description": "Ice-blue filaments following your motion", "Length": 110, "Duration": 260, "Opacity": 0.4, "Particles": 10, "Color": "#91DEFF" },
     { "Id": "minimal", "Name": "Minimal", "Description": "A quiet, short solid-color trace", "Length": 65, "Duration": 180, "Opacity": 0.22, "Particles": 0, "Color": "#DCEEFF" },
     { "Id": "neon", "Name": "Neon", "Description": "Continuous light in your chosen color", "Length": 180, "Duration": 360, "Opacity": 0.55, "Particles": 0, "Color": "#B7A8FF" },
-    { "Id": "stardust", "Name": "Stardust", "Description": "Small drifting particles that fade away", "Length": 160, "Duration": 500, "Opacity": 0.5, "Particles": 24, "Color": "#91DEFF" }
+    { "Id": "stardust", "Name": "Stardust", "Description": "Small drifting particles that fade away", "Length": 160, "Duration": 500, "Opacity": 0.5, "Particles": 24, "Color": "#91DEFF" },
+    { "Id": "needle", "Name": "Needle", "Description": "One tapered line, made for the watch-hand cursor", "Length": 150, "Duration": 300, "Opacity": 0.85, "Particles": 0, "Color": "#4F74FF" },
+    { "Id": "ribbon", "Name": "Ribbon", "Description": "A soft paper ribbon behind the pointer, made for Fold", "Length": 130, "Duration": 260, "Opacity": 0.6, "Particles": 0, "Color": "#4F74FF" },
+    { "Id": "shadow", "Name": "Shadow", "Description": "A faint glow under the pointer, made for Float", "Length": 120, "Duration": 300, "Opacity": 0.6, "Particles": 0, "Color": "#4F74FF" },
+    { "Id": "wake", "Name": "Wake", "Description": "A wide tapered wake, made for Eclipse", "Length": 110, "Duration": 240, "Opacity": 0.6, "Particles": 0, "Color": "#4F74FF" }
   ]
 }

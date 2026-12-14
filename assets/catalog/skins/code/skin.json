@@ -1,0 +1,25 @@
+{
+  "Id": "code",
+  "Name": "代码",
+  "Note": "一行一行拼出来的箭头",
+  "Click": "方角",
+  "Order": 220,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "bright",
+      "Name": "高亮",
+      "Theme": "code-bright",
+      "Light": "#5BA7F7",
+      "Dark": "#1E1F26"
+    }
+  ]
+}

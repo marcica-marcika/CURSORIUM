@@ -38,7 +38,7 @@ public sealed class StudioService
     public void Validate(StudioConfiguration configuration)
     {
         ResolveTheme(configuration);var s=configuration.Effects;
-        if(!Effects.Trails.Any(p=>p.Id==s.TrailEffect)||s.ClickEffect is not ("off" or "halo" or "ring")||!Settings.ValidColor(s.Color))throw new ArgumentException("Select a valid effect and a #RRGGBB color.");
+        if(!Effects.Trails.Any(p=>p.Id==s.TrailEffect)||!Settings.IsClick(s.ClickEffect)||!Settings.ValidColor(s.Color))throw new ArgumentException("Select a valid effect and a #RRGGBB color.");
         if(!double.IsFinite(s.Length)||!double.IsFinite(s.Duration)||!double.IsFinite(s.Opacity)||!double.IsFinite(s.HaloDuration)||!double.IsFinite(s.ClickOpacity)||!double.IsFinite(s.ClickRadius))throw new ArgumentException("Effect parameters must be finite.");
         if(s.Length<10||s.Length>360||s.Duration<80||s.Duration>900||s.Opacity<.05||s.Opacity>.85||s.Particles<0||s.Particles>24||s.HaloDuration<80||s.HaloDuration>500||s.ClickOpacity<.05||s.ClickOpacity>.85||s.ClickRadius<8||s.ClickRadius>60)throw new ArgumentException("Effect parameters are outside the supported range.");
     }

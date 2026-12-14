@@ -1,0 +1,25 @@
+{
+  "Id": "breton",
+  "Name": "海魂",
+  "Note": "海魂衫的横条",
+  "Click": "方角",
+  "Order": 160,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "navy",
+      "Name": "海军蓝",
+      "Theme": "breton-navy",
+      "Light": "#FFFFFF",
+      "Dark": "#16305C"
+    }
+  ]
+}

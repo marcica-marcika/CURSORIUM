@@ -1,0 +1,25 @@
+{
+  "Id": "neuron",
+  "Name": "神经网",
+  "Note": "信号一层层传过去",
+  "Click": "激活",
+  "Order": 240,
+  "Shape": "sheet",
+  "Hotspot": [
+    11.74,
+    11.74
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "orange",
+      "Name": "橙",
+      "Theme": "neuron-orange",
+      "Light": "#FFFFFF",
+      "Dark": "#FF7A2F"
+    }
+  ]
+}

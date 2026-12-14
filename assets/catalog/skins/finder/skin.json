@@ -1,0 +1,25 @@
+{
+  "Id": "finder",
+  "Name": "取景",
+  "Note": "相机取景框的四个角",
+  "Click": "对焦",
+  "Order": 180,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "white",
+      "Name": "白",
+      "Theme": "finder-white",
+      "Light": "#FFFFFF",
+      "Dark": "#E0301E"
+    }
+  ]
+}

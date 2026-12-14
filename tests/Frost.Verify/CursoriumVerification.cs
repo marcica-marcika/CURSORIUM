@@ -24,7 +24,7 @@ internal static class CursoriumVerification
             var studio=new StudioService(appDirectory,theme);var catalog=studio.Catalog;
             foreach(var warning in catalog.Warnings)Console.WriteLine("Catalog: "+warning);
             Check(new[]{"system","frost","obsidian"}.All(id=>catalog.Themes.Count(t=>t.Id==id)==1)&&catalog.Warnings.Count==0,"Catalog loads original system, FROST and Obsidian");
-            Check(studio.Effects.Trails.Select(t=>t.Id).SequenceEqual(new[]{"comet","minimal","neon","stardust"}),"Four independent presets come from JSON");
+            Check(studio.Effects.Trails.Select(t=>t.Id).SequenceEqual(Settings.TrailIds),"Eight independent presets come from JSON");
             var frost=catalog.Find("frost");var dark=catalog.Find("obsidian");
             foreach(var t in new[]{frost,dark})foreach(var role in CursorRoles.All){CursorResource.Validate(t.Resource(role.Name));Check(true,t.Id+" native CUR/ANI validated: "+role.Name);}
             Check(!File.ReadAllBytes(frost.Resource("Normal")).SequenceEqual(File.ReadAllBytes(dark.Resource("Normal"))),"Built-in native themes have different actual pixels");

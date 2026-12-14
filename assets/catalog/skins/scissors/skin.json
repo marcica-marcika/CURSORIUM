@@ -1,0 +1,25 @@
+{
+  "Id": "scissors",
+  "Name": "剪刀",
+  "Note": "等待时咔嚓咔嚓",
+  "Click": "裁角",
+  "Order": 120,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "coral",
+      "Name": "珊瑚",
+      "Theme": "scissors-coral",
+      "Light": "#E8683A",
+      "Dark": "#25272B"
+    }
+  ]
+}
