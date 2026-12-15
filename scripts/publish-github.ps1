@@ -1,10 +1,12 @@
-param(
+﻿param(
     [switch]$Release,
     [switch]$Prerelease,
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version='1.6.0',
     [string]$NotesPath
 )
 $ErrorActionPreference='Stop'
+# Windows PowerShell 5.1 would otherwise put a byte order mark in front of what git reads.
+[Console]::InputEncoding=[Text.ASCIIEncoding]::new();$OutputEncoding=[Text.ASCIIEncoding]::new()
 $cursoriumRoot=Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $cursoriumRoot
 $cursoriumRepository='marcica-marcika/CURSORIUM'

@@ -37,7 +37,7 @@ try {
  $taskLink=Join-Path $taskProgram 'linked-data';New-Item -ItemType Junction -Path $taskLink -Target $taskForeign | Out-Null
  Run-Setup $true 1;Check ((Test-Path -LiteralPath $taskProgram)-and (Test-Path -LiteralPath $taskForeignFile)) 'Linked program tree blocks uninstall without touching target'
  # Remove only the test junction entry, never recurse into its target.
- Remove-Item -LiteralPath $taskLink -Force
+ [IO.Directory]::Delete($taskLink,$false)
  $taskBackup=Join-Path $taskData 'original-theme.json';[IO.File]::WriteAllText($taskBackup,'{"SchemaVersion":99}')
  Run-Setup $true 1;Check ((Test-Path -LiteralPath $taskProgram)-and (Test-Path -LiteralPath $taskBackup)-and (Test-Path -LiteralPath $taskKey)) 'Recovery failure blocks program and registration deletion'
  Remove-Item -LiteralPath $taskBackup
