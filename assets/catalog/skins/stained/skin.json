@@ -1,0 +1,25 @@
+{
+  "Id": "stained",
+  "Name": "彩窗",
+  "Note": "彩色玻璃拼起来",
+  "Click": "玻璃",
+  "Order": 450,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "jewel",
+      "Name": "宝石色",
+      "Theme": "stained-jewel",
+      "Light": "#B8243A",
+      "Dark": "#1B1B1B"
+    }
+  ]
+}

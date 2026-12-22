@@ -1,0 +1,25 @@
+{
+  "Id": "bamboo",
+  "Name": "竹节",
+  "Note": "一节一节的竹子",
+  "Click": "竹叶",
+  "Order": 480,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "green",
+      "Name": "竹青",
+      "Theme": "bamboo-green",
+      "Light": "#6F9E3C",
+      "Dark": "#3E6522"
+    }
+  ]
+}

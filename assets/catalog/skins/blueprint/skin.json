@@ -1,0 +1,25 @@
+{
+  "Id": "blueprint",
+  "Name": "蓝图",
+  "Note": "白线画在蓝格子上",
+  "Click": "格线",
+  "Order": 430,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "blue",
+      "Name": "图纸蓝",
+      "Theme": "blueprint-blue",
+      "Light": "#2A5DA0",
+      "Dark": "#163764"
+    }
+  ]
+}

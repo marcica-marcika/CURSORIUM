@@ -1,0 +1,25 @@
+{
+  "Id": "knit",
+  "Name": "针织",
+  "Note": "一针一针织出来",
+  "Click": "线头",
+  "Order": 460,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "wool",
+      "Name": "毛线红",
+      "Theme": "knit-wool",
+      "Light": "#B8402F",
+      "Dark": "#6E231A"
+    }
+  ]
+}

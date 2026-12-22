@@ -1,0 +1,25 @@
+{
+  "Id": "tape",
+  "Name": "胶带",
+  "Note": "几条牛皮纸胶带贴出来",
+  "Click": "撕开",
+  "Order": 470,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "kraft",
+      "Name": "牛皮纸",
+      "Theme": "tape-kraft",
+      "Light": "#D9B56A",
+      "Dark": "#6E5830"
+    }
+  ]
+}

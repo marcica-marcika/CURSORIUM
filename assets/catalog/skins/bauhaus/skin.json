@@ -1,0 +1,25 @@
+{
+  "Id": "bauhaus",
+  "Name": "包豪斯",
+  "Note": "圆、方、三角",
+  "Click": "三角",
+  "Order": 400,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "primary",
+      "Name": "三原色",
+      "Theme": "bauhaus-primary",
+      "Light": "#F2B829",
+      "Dark": "#1B1B1B"
+    }
+  ]
+}

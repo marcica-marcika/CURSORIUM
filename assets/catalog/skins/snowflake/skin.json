@@ -1,0 +1,25 @@
+{
+  "Id": "snowflake",
+  "Name": "雪花",
+  "Note": "六个角都一样",
+  "Click": "冰晶",
+  "Order": 510,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "ice",
+      "Name": "冰蓝",
+      "Theme": "snowflake-ice",
+      "Light": "#CFE8F7",
+      "Dark": "#2F6E9E"
+    }
+  ]
+}

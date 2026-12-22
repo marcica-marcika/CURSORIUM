@@ -1,0 +1,25 @@
+{
+  "Id": "sketch",
+  "Name": "铅笔稿",
+  "Note": "铅笔起的草稿",
+  "Click": "圈",
+  "Order": 440,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "graphite",
+      "Name": "铅灰",
+      "Theme": "sketch-graphite",
+      "Light": "#FBFAF6",
+      "Dark": "#2E2E2E"
+    }
+  ]
+}

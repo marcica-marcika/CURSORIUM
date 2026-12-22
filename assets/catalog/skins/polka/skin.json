@@ -1,0 +1,25 @@
+{
+  "Id": "polka",
+  "Name": "波点",
+  "Note": "红底白点",
+  "Click": "圆点",
+  "Order": 490,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "红白点",
+      "Theme": "polka-red",
+      "Light": "#D7263D",
+      "Dark": "#6B0F1C"
+    }
+  ]
+}

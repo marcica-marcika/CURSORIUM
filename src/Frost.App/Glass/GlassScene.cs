@@ -5,7 +5,7 @@ namespace Frost.App.Glass;
 // Skins and the glass live in shelf coordinates; subtracting the rail's position from y gives window coordinates. The lamp is always in window coordinates.
 internal sealed class GlassScene
 {
-    public const double Unit=1.4,Glass=59,Least=.8,Most=1.6;
+    public const double Unit=1.4,Glass=59,Least=.6,Most=1.6;
     // The closest the skins may stand, and what the window needs around them: both sides together, above the first line and below the last shelf.
     private const double Near=116,Deep=146,Sides=192,Above=80,Below=202;
     // How many pictures the shader can hold; a power of two, as a skin's place is its number within it.

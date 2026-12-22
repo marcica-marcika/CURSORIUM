@@ -1,0 +1,25 @@
+{
+  "Id": "stitch",
+  "Name": "缝线",
+  "Note": "牛仔布和一圈明线",
+  "Click": "针脚",
+  "Order": 420,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "denim",
+      "Name": "牛仔",
+      "Theme": "stitch-denim",
+      "Light": "#2F4F7F",
+      "Dark": "#1A2C47"
+    }
+  ]
+}

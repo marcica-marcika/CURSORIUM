@@ -13,7 +13,7 @@ public static partial class NicheArtwork
 {
     public sealed record Tint(string Id,string Name,string Light,string Dark,string Trail,string Accent);
     public sealed record Family(string Id,string Name,string Note,string Description,string Click,double Order,string TrailEffect,string ClickEffect,double ClickRadius,uint Rate,int Frames,Tint[] Tints);
-    public static Family[] Families=>[..First,..Curios,..Techs,..Objects];
+    public static Family[] Families=>[..First,..Curios,..Techs,..Objects,..Crafts];
     private static readonly Family[] First=
     [
         new("wire","铁丝","一根铁丝弯到底","一根铁丝弯出所有状态，粗细始终一样。","圆环",70,"needle","press",34,3,36,[new("steel","铁","#ECEAE4","#1B1C1F","#A9A8A3","#D9381E")]),

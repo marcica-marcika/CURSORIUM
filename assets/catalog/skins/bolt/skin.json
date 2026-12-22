@@ -1,0 +1,25 @@
+{
+  "Id": "bolt",
+  "Name": "闪电",
+  "Note": "劈下来的那一道",
+  "Click": "闪光",
+  "Order": 500,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "yellow",
+      "Name": "电光黄",
+      "Theme": "bolt-yellow",
+      "Light": "#F5C518",
+      "Dark": "#23262B"
+    }
+  ]
+}

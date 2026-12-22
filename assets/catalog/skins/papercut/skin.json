@@ -1,0 +1,25 @@
+{
+  "Id": "papercut",
+  "Name": "剪纸",
+  "Note": "红纸上镂空的花",
+  "Click": "花",
+  "Order": 410,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "中国红",
+      "Theme": "papercut-red",
+      "Light": "#C8202B",
+      "Dark": "#7A1218"
+    }
+  ]
+}

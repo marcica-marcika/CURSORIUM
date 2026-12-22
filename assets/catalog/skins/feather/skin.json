@@ -1,0 +1,25 @@
+{
+  "Id": "feather",
+  "Name": "羽毛",
+  "Note": "轻轻落下",
+  "Click": "飘落",
+  "Order": 520,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "slate",
+      "Name": "青灰",
+      "Theme": "feather-slate",
+      "Light": "#2F4F5F",
+      "Dark": "#1A2B33"
+    }
+  ]
+}
