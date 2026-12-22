@@ -1,0 +1,25 @@
+{
+  "Id": "drop",
+  "Name": "墨滴",
+  "Note": "一滴墨落下来",
+  "Click": "涟漪",
+  "Order": 350,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "ink",
+      "Name": "墨蓝",
+      "Theme": "drop-ink",
+      "Light": "#1F3F7A",
+      "Dark": "#0E1B36"
+    }
+  ]
+}

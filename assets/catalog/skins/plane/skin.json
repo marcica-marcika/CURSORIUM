@@ -1,0 +1,25 @@
+{
+  "Id": "plane",
+  "Name": "纸飞机",
+  "Note": "机头就是点击处",
+  "Click": "折痕",
+  "Order": 280,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "paper",
+      "Name": "白纸",
+      "Theme": "plane-paper",
+      "Light": "#F6F4EE",
+      "Dark": "#23262B"
+    }
+  ]
+}

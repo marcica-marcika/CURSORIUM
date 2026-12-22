@@ -1,0 +1,25 @@
+{
+  "Id": "meccano",
+  "Name": "孔条",
+  "Note": "带孔的铁条拼起来",
+  "Click": "螺丝",
+  "Order": 370,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "红漆",
+      "Theme": "meccano-red",
+      "Light": "#C23B2B",
+      "Dark": "#2A2A2E"
+    }
+  ]
+}

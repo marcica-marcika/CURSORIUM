@@ -1,0 +1,25 @@
+{
+  "Id": "flag",
+  "Name": "小旗",
+  "Note": "旗杆顶就是点击处",
+  "Click": "插旗",
+  "Order": 340,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "红旗",
+      "Theme": "flag-red",
+      "Light": "#D8402E",
+      "Dark": "#2A2D33"
+    }
+  ]
+}

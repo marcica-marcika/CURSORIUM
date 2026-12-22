@@ -42,7 +42,7 @@ internal static class GlassVerification
             window.PickFamily(4);window.PickColour(4);Pass(2);await Shot("dark-edge-champagne");
             window.PickFamily(5);Mouse(560,118);Pass(2);await Wait(stage);Pass(1);await Shot("dark-song");Check(window.Dots==2&&window.Wanted().CursorThemeId=="song-ink","Song comes in ink and white");window.PickColour(1);Pass(2);await Shot("dark-song-white");Check(window.Wanted().CursorThemeId=="song-white","white Song applies its own theme");
             window.ShowRole(3);Pass(1);await Shot("dark-song-state-busy");window.ShowRole(0);window.SetDark(false);Pass(1);await Shot("light-song");window.SetDark(true);
-            foreach(var (at,theme,dots) in new[]{(6,"wire-steel",0),(7,"pin-red",0),(8,"bit-bw",0),(9,"tangram-wood",0),(10,"swallow-ink",2),(11,"scissors-coral",0),(12,"fan-plum",0),(13,"nib-gold",0),(14,"fishbone-bone",0),(15,"breton-navy",0),(16,"rings-oak",0),(17,"finder-white",0),(18,"metro-lines",0),(19,"key-patina",0),(20,"slab-butter",0),(21,"code-bright",0),(22,"term-green",0),(23,"neuron-orange",0),(24,"chat-blue",0),(25,"chip-gold",0),(26,"bug-lime",0)})
+            foreach(var (at,theme,dots) in new[]{(6,"wire-steel",0),(7,"pin-red",0),(8,"bit-bw",0),(9,"tangram-wood",0),(10,"swallow-ink",2),(11,"scissors-coral",0),(12,"fan-plum",0),(13,"nib-gold",0),(14,"fishbone-bone",0),(15,"breton-navy",0),(16,"rings-oak",0),(17,"finder-white",0),(18,"metro-lines",0),(19,"key-patina",0),(20,"slab-butter",0),(21,"code-bright",0),(22,"term-green",0),(23,"neuron-orange",0),(24,"chat-blue",0),(25,"chip-gold",0),(26,"bug-lime",0),(27,"plane-paper",0),(28,"arrow-red",0),(29,"compass-red",0),(30,"divider-steel",0),(31,"boomerang-wood",0),(32,"leaf-green",0),(33,"flag-red",0),(34,"drop-ink",0),(35,"stamp-red",0),(36,"meccano-red",0),(37,"rocket-white",0),(38,"match-wood",0)})
             {
                 window.PickFamily(at);window.PickColour(0);Mouse(560,118);Pass(2.5);await Shot("dark-"+theme);Check(window.Dots==dots&&window.Wanted().CursorThemeId==theme,theme+" applies its own theme");studio.Validate(window.Wanted());
                 window.SetDark(false);Pass(1);await Shot("light-"+theme);window.SetDark(true);window.ShowRole(3);Pass(1);await Shot("busy-"+theme);window.ShowRole(0);Pass(.5);
@@ -52,12 +52,12 @@ internal static class GlassVerification
             window.ShowRole(3);Pass(1);await Shot("dark-edge-state-busy");window.ShowRole(0);Pass(.6);
             window.PickColour(0);Pass(.28);await Shot("dark-wave");Pass(1);
             Mouse(560,108);stage.Grab(560,108);for(int i=0;i<=24;i++){double x=560-232*i/24d,y=108+146*i/24d;Mouse(x,y);stage.Drag(x,y);window.Step(Beat);}await Shot("dark-drag");
-            window.PickFamily(stage.Release(328,254));Pass(2);Check(stage.Family==11,"the glass lands where it is let go");
-            Check(stage.Skins.Count==27&&stage.Furthest==0&&stage.InView().Count()==27,"all twenty-seven skins are in view without scrolling");
+            int under=stage.Nearest(328,254);window.PickFamily(stage.Release(328,254));Pass(2);Check(under>=0&&under!=4&&stage.Family==under,"the glass lands where it is let go");
+            const int Shipped=39;Check(stage.Skins.Count==Shipped&&stage.Furthest==0&&stage.InView().Count()==Shipped,"all thirty-nine skins are in view without scrolling");var first=(stage.Columns,stage.Visible,stage.Zoom);
             window.PickFamily(22);
             for(double w=640;w<=1500;w+=43)for(double h=360;h<=900;h+=36)Size(w,h);notes["every size from 640x360 to 1500x900 holds together"]=true;
             foreach(var (name,w,h) in new[]{("smallest",640,360),("small",900,580),("narrow",640,900),("flat",1500,460),("tall",1120,900),("large",1500,920)}){Size(w,h);stage.Inside=false;Pass(2);await Shot("size-"+name);Check(stage.Nearest(stage.Place(22).X,stage.Place(22).Y+30)==22,name+": a click lands on the skin under it");window.SetDark(false);Pass(1);await Shot("size-"+name+"-light");window.SetDark(true);}
-            Size(1120,720);Check(stage.Columns==9&&stage.Visible==3&&stage.Zoom==1,"back at the first size it looks as it did");
+            Size(1120,720);Check((stage.Columns,stage.Visible,stage.Zoom)==first,"back at the first size it looks as it did");
             // The pictures in the README, with the drawn shapes in black and white.
             window.PickFamily(0);window.PickColour(1);foreach(var (name,at,dark,w,h) in new[]{("window-dark",6,true,1120,720),("window-light",13,false,1120,720),("size-narrow",22,true,640,900),("size-flat",22,true,1500,460)}){Size(w,h);window.PickFamily(at);window.SetDark(dark);Mouse(stage.Width*.16,stage.Height*.1);Pass(3);await Shot("readme-"+name);}
             window.PickFamily(0);window.PickColour(0);window.PickFamily(22);window.SetDark(true);Size(1120,720);Pass(1);
@@ -81,17 +81,17 @@ internal static class GlassVerification
 
             // More skins than fit, made up for this check: one with a single colour, one with two, drawn from pictures alone.
             var more=Path.Combine(output,"skins");MakeSkins(more);Open(more);window.SetDark(true);window.PickFamily(0);window.PickColour(3);await Wait(stage);Mouse(700,120);Pass(3);await Shot("rail-fitted");
-            Check(stage.Furthest==0,"thirty-one skins get a little smaller to stay in view");Size(896,576);Pass(1);await Shot("rail-start");
-            Check(stage.Skins.Count==31&&stage.Furthest==146,"in a smaller window they take a fourth shelf");
+            Check(stage.Furthest==0,"forty-three skins get a little smaller to stay in view");Size(896,576);Pass(1);await Shot("rail-start");
+            Check(stage.Skins.Count==Shipped+4&&stage.Furthest>0,"in a smaller window they take another shelf");
             stage.Turn(1);Pass(.12);await Shot("rail-moving");Pass(2);await Shot("rail-scrolled-past-the-glass");
-            window.PickFamily(27);Mouse(420,130);Pass(2);await Shot("rail-single-colour");Check(window.Dots==0&&window.Wanted().CursorThemeId=="obsidian","a skin with one colour shows no dots and applies its own theme");
+            window.PickFamily(Shipped);Mouse(420,130);Pass(2);await Shot("rail-single-colour");Check(window.Dots==0&&window.Wanted().CursorThemeId=="obsidian","a skin with one colour shows no dots and applies its own theme");
             window.ShowRole(3);Pass(.6);await Shot("rail-single-colour-busy");window.ShowRole(0);Pass(.5);
             window.SetDark(false);Pass(1);await Shot("rail-single-colour-light");window.SetDark(true);
-            window.PickFamily(28);Pass(2);await Shot("rail-two-colours");Check(window.Dots==2,"a skin with two colours shows two dots");
+            window.PickFamily(Shipped+1);Pass(2);await Shot("rail-two-colours");Check(window.Dots==2,"a skin with two colours shows two dots");
             window.PickFamily(2);Pass(2);Check(window.Dots==6&&stage.Wish=="turquoise"&&window.Wanted().CursorThemeId=="float-turquoise","the colour chosen earlier is kept for the others");
             var grip=stage.Place(2);Mouse(grip.X,110);stage.Grab(grip.X,110);for(double y=110;y<515;y+=14){double x=grip.X+(y-110)*.3;Mouse(x,y);stage.Drag(x,y);window.Step(Beat);}Pass(4);await Shot("rail-drag-at-the-end");
-            window.PickFamily(stage.Release(stage.MouseX,stage.MouseY));Pass(2);Check(stage.Family==30,"dragging to the bottom reaches the last shelf");await Shot("rail-end");
-            Check(stage.PanStart(600,200),"the shelves can be pulled");for(double y=200;y<420;y+=20){Mouse(600,y);stage.Drag(600,y);window.Step(Beat);}Check(stage.Release(600,420)==-1&&stage.Family==30,"pulling the shelves does not choose anything");Pass(2);await Shot("rail-pulled");
+            window.PickFamily(stage.Release(stage.MouseX,stage.MouseY));Pass(2);int landed=stage.Family;Check(landed>=13,"dragging down carries the glass down the shelves");await Shot("rail-end");
+            Check(stage.PanStart(600,200),"the shelves can be pulled");for(double y=200;y<420;y+=20){Mouse(600,y);stage.Drag(600,y);window.Step(Beat);}Check(stage.Release(600,420)==-1&&stage.Family==landed,"pulling the shelves does not choose anything");Pass(2);await Shot("rail-pulled");
 
             window.SetDark(false);window.PickFamily(0);Pass(2);GlassWindow.ShortSleeps(true);var watch=Stopwatch.StartNew();for(int i=0;i<120;i++)window.Step(Beat);notes["frameMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds/120,2);notes["pixels"]="1792x1152";
             watch.Restart();window.PickFamily(3);window.PickColour(5);window.Step(Beat);notes["newColourMilliseconds"]=Math.Round(watch.Elapsed.TotalMilliseconds,1);

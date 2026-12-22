@@ -1,0 +1,25 @@
+{
+  "Id": "arrow",
+  "Name": "箭",
+  "Note": "箭头就是点击处",
+  "Click": "靶心",
+  "Order": 290,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "红羽",
+      "Theme": "arrow-red",
+      "Light": "#D23A2A",
+      "Dark": "#2D3036"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Id": "match",
+  "Name": "火柴",
+  "Note": "一划就着",
+  "Click": "火星",
+  "Order": 390,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "wood",
+      "Name": "红头",
+      "Theme": "match-wood",
+      "Light": "#B8322A",
+      "Dark": "#2A2420"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Id": "leaf",
+  "Name": "落叶",
+  "Note": "叶尖就是点击处",
+  "Click": "涟漪",
+  "Order": 330,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "green",
+      "Name": "橄榄绿",
+      "Theme": "leaf-green",
+      "Light": "#4F7A3B",
+      "Dark": "#22301A"
+    }
+  ]
+}

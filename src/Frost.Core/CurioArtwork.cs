@@ -48,7 +48,7 @@ public static partial class NicheArtwork
 
     private static void DrawCurio(DrawingContext dc,string family,string role,double t)
     {
-        Action<DrawingContext,string,double> draw=family switch{"scissors"=>Scissors,"fan"=>Fan,"nib"=>Nib,"fishbone"=>Fishbone,"breton"=>Breton,"rings"=>Rings,"finder"=>Finder,"metro"=>Metro,"key"=>Key,"slab"=>Slab,"code"=>Code,"term"=>Term,"neuron"=>Neuron,"chat"=>Chat,"chip"=>Chip,"bug"=>Bug,_=>throw new ArgumentException("Unknown family: "+family)};
+        Action<DrawingContext,string,double> draw=family switch{"scissors"=>Scissors,"fan"=>Fan,"nib"=>Nib,"fishbone"=>Fishbone,"breton"=>Breton,"rings"=>Rings,"finder"=>Finder,"metro"=>Metro,"key"=>Key,"slab"=>Slab,"code"=>Code,"term"=>Term,"neuron"=>Neuron,"chat"=>Chat,"chip"=>Chip,"bug"=>Bug,"plane"=>Plane,"arrow"=>Archery,"compass"=>Compass,"divider"=>Divider,"boomerang"=>Boomerang,"leaf"=>Foliage,"flag"=>Flag,"drop"=>Drop,"stamp"=>Stamp,"meccano"=>Meccano,"rocket"=>Rocket,"match"=>Match,_=>throw new ArgumentException("Unknown family: "+family)};
         if((role is "Working" or "Help")&&family!="chat")
         {
             var hot=HotSpot(family,"Normal");const double small=.7,beside=.5;At(dc,hot.X*(1-small),hot.Y*(1-small),0,small,()=>draw(dc,"Normal",0));

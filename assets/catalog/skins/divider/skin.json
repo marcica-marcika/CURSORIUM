@@ -1,0 +1,25 @@
+{
+  "Id": "divider",
+  "Name": "圆规",
+  "Note": "针脚扎在点击处",
+  "Click": "画圆",
+  "Order": 310,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "steel",
+      "Name": "钢",
+      "Theme": "divider-steel",
+      "Light": "#4A5059",
+      "Dark": "#23262B"
+    }
+  ]
+}

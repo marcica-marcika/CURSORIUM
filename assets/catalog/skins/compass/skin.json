@@ -1,0 +1,25 @@
+{
+  "Id": "compass",
+  "Name": "指南针",
+  "Note": "红的那头指着点击处",
+  "Click": "刻度",
+  "Order": 300,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "红白",
+      "Theme": "compass-red",
+      "Light": "#D8402E",
+      "Dark": "#23262B"
+    }
+  ]
+}

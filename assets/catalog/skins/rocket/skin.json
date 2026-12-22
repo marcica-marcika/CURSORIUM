@@ -1,0 +1,25 @@
+{
+  "Id": "rocket",
+  "Name": "火箭",
+  "Note": "一飞冲天",
+  "Click": "点火",
+  "Order": 380,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "white",
+      "Name": "白红",
+      "Theme": "rocket-white",
+      "Light": "#F2F0EA",
+      "Dark": "#23262B"
+    }
+  ]
+}

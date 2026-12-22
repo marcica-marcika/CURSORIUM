@@ -1,0 +1,25 @@
+{
+  "Id": "boomerang",
+  "Name": "回旋镖",
+  "Note": "扔出去还会回来",
+  "Click": "弧线",
+  "Order": 320,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "wood",
+      "Name": "木",
+      "Theme": "boomerang-wood",
+      "Light": "#B8652A",
+      "Dark": "#3A2416"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Id": "stamp",
+  "Name": "邮票",
+  "Note": "锯齿边的小纸片",
+  "Click": "邮戳",
+  "Order": 360,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "red",
+      "Name": "朱红",
+      "Theme": "stamp-red",
+      "Light": "#C8452F",
+      "Dark": "#2B2B2B"
+    }
+  ]
+}
