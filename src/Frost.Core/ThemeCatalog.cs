@@ -102,6 +102,17 @@ public static class CursorResource
         if(Path.GetFullPath(path).Length<260)return new System.Windows.Input.Cursor(path);
         using var stream=File.OpenRead(path);return new System.Windows.Input.Cursor(stream);
     }
+    // The same pointer at the size Windows would show it; WPF's own loader always takes 32.
+    public static System.Windows.Input.Cursor OpenPreviewCursor(string path,int size)
+    {
+        var handle=Native.LoadOwnedCursor(path,size);if(handle==IntPtr.Zero)throw new InvalidDataException("Windows could not load cursor: "+Path.GetFileName(path));
+        return System.Windows.Interop.CursorInteropHelper.Create(new OwnedCursor(handle));
+    }
+    private sealed class OwnedCursor:Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid
+    {
+        public OwnedCursor(IntPtr handle):base(true)=>SetHandle(handle);
+        protected override bool ReleaseHandle()=>Native.DestroyCursor(handle);
+    }
     public const int MaxBytes=32*1024*1024;
     public static void Validate(string path)
     {

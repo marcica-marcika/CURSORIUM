@@ -52,9 +52,9 @@ public static class Native
     }
     public static void ReloadCursors()=>Check(SystemParametersInfo(0x57,0,IntPtr.Zero,2),"Windows could not reload the cursor scheme");
     // LoadCursorFromFile returns a shared handle. LoadImage without LR_SHARED gives us an owned handle.
-    public static IntPtr LoadOwnedCursor(string path)
+    public static IntPtr LoadOwnedCursor(string path,int size=0)
     {
-        path=Path.GetFullPath(path);if(path.Length<260)return LoadImage(IntPtr.Zero,path,2,0,0,0x10|0x40);
+        path=Path.GetFullPath(path);if(path.Length<260)return LoadImage(IntPtr.Zero,path,2,size,size,0x10|0x40);
         // USER32 cursor file loading still rejects MAX_PATH even with longPathAware.
         // This is a bounded validation/preview copy, never a registry resource path.
         var extension=Path.GetExtension(path).ToLowerInvariant();
@@ -69,7 +69,7 @@ public static class Native
                 if(source.Length is <22 or >33_554_432)throw new InvalidDataException("Invalid cursor loading size.");
                 using var target=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None);source.CopyTo(target);
             }
-            handle=LoadImage(IntPtr.Zero,temporary,2,0,0,0x10|0x40);return handle;
+            handle=LoadImage(IntPtr.Zero,temporary,2,size,size,0x10|0x40);return handle;
         }
         finally{try{if(File.Exists(temporary))File.Delete(temporary);}catch{if(handle!=IntPtr.Zero)DestroyCursor(handle);throw;}}
     }

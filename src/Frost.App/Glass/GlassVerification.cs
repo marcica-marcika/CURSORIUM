@@ -34,7 +34,15 @@ internal static class GlassVerification
         void Open(string? more){window?.Close();window=new(studio,true,more){ShowActivated=false,ShowInTaskbar=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-4000,Top=0,Sharpness=2};window.Show();stage=window.Stage;stage.Still=false;}
         try
         {
-            Open(null);window!.SetDark(true);window.PickFamily(0);Mouse(560,118);Pass(4);await Shot("dark-hand-klein");
+            Open(null);window!.PickFamily(0);
+            {
+                // Trying a style on by moving over it, and getting the usual pointer back on leaving.
+                var table=(FrameworkElement)window.FindName("Table");var row=((System.Windows.Controls.Panel)window.FindName("FamilyRow")).Children.OfType<System.Windows.Controls.RadioButton>().ToList();var seen=new HashSet<System.Windows.Input.Cursor>();
+                void Cross(int at,RoutedEvent way)=>row[at].RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice,0){RoutedEvent=way});
+                bool back=true;for(int i=0;i<row.Count;i++){Cross(i,System.Windows.Input.Mouse.MouseEnterEvent);if(table.Cursor!=null)seen.Add(table.Cursor);Cross(i,System.Windows.Input.Mouse.MouseLeaveEvent);back&=table.Cursor==null;}
+                Check(row.Count>0&&seen.Count==row.Count,"every style can be tried on by moving over it");Check(back,"leaving a style gives the usual pointer back");Check(stage.Family==0,"trying on does not pick");
+            }
+            window.SetDark(true);window.PickFamily(0);Mouse(560,118);Pass(4);await Shot("dark-hand-klein");
             window.SetDark(false);Pass(1);await Shot("light-hand-klein");
             window.PickFamily(1);window.PickColour(2);Mouse(300,150);Pass(2);await Shot("light-fold-cinnabar");
             window.SetDark(true);window.PickFamily(2);window.PickColour(3);Pass(2);await Shot("dark-float-turquoise");

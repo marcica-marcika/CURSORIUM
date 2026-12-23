@@ -67,7 +67,7 @@ public partial class GlassWindow:Window
         for(int i=0;i<skins.Count;i++)
         {
             int index=i;var item=new RadioButton{Style=(Style)FindResource("Family"),Content=skins[i].Name,Tag=skins[i].Note,GroupName="family",RenderTransform=new TranslateTransform()};
-            AutomationProperties.SetName(item,skins[i].Name+"，"+skins[i].Note);Canvas.SetTop(item,-24);item.MouseEnter+=(_,_)=>{hovered=index;Describe();};item.MouseLeave+=(_,_)=>{if(hovered==index)hovered=-1;Describe();};item.Checked+=(_,_)=>{if(!marking)PickFamily(index);};families.Add(item);FamilyRow.Children.Add(item);
+            AutomationProperties.SetName(item,skins[i].Name+"，"+skins[i].Note);Canvas.SetTop(item,-24);item.MouseEnter+=(_,_)=>{hovered=index;Describe();TryOn(index);};item.MouseLeave+=(_,_)=>{if(hovered==index)hovered=-1;Describe();if(!Table.IsMouseCaptured)TryOn(hovered);};item.Checked+=(_,_)=>{if(!marking)PickFamily(index);};families.Add(item);FamilyRow.Children.Add(item);
         }
         for(int i=0;i<15;i++)
         {
@@ -83,12 +83,12 @@ public partial class GlassWindow:Window
         Arrange();Refresh();
         _=Task.Run(()=>{foreach(var skin in skins.OrderBy(s=>Math.Abs(skins.IndexOf(s)-Math.Max(0,family))))try{skin.Prepare();}catch(Exception ex){Storage.Log("Skin picture: "+skin.Id+": "+ex.Message);}});
 
-        Table.PreviewMouseMove+=(_,e)=>{var p=e.GetPosition(Table);scene.MouseX=p.X;scene.MouseY=p.Y;scene.Inside=true;scene.Drag(p.X,p.Y);Wake();};PreviewKeyDown+=(_,_)=>Wake();
+        Table.PreviewMouseMove+=(_,e)=>{var p=e.GetPosition(Table);scene.MouseX=p.X;scene.MouseY=p.Y;scene.Inside=true;scene.Drag(p.X,p.Y);if(Table.IsMouseCaptured&&scene.Over(p.X,p.Y) is >=0 and var over)TryOn(over);Wake();};PreviewKeyDown+=(_,_)=>Wake();
         Table.MouseLeave+=(_,_)=>{if(!Table.IsMouseCaptured)scene.Inside=false;};
         Table.PreviewMouseLeftButtonDown+=(_,e)=>{var p=e.GetPosition(Table);bool glass=scene.OverGlass(p.X,p.Y);if(!glass&&!scene.PanStart(p.X,p.Y))return;if(!Table.CaptureMouse()){scene.Cancel();return;}if(glass)scene.Grab(p.X,p.Y);e.Handled=true;};
         Table.PreviewMouseWheel+=(_,e)=>{Wake();if(scene.Furthest>0&&e.GetPosition(Table).Y<scene.Bottom-13){scene.Turn(-Math.Sign(e.Delta));e.Handled=true;}};
         Table.PreviewMouseLeftButtonUp+=(_,e)=>{if(!Table.IsMouseCaptured)return;var p=e.GetPosition(Table);int chosen=scene.Release(p.X,p.Y);Table.ReleaseMouseCapture();if(chosen>=0)PickFamily(chosen);e.Handled=true;};
-        Table.LostMouseCapture+=(_,e)=>{if(e.OriginalSource!=Table)return;scene.Cancel();scene.Inside=Table.IsMouseOver;};
+        Table.LostMouseCapture+=(_,e)=>{if(e.OriginalSource!=Table)return;scene.Cancel();scene.Inside=Table.IsMouseOver;TryOn(hovered);};
         Table.MouseLeftButtonDown+=(_,e)=>{if(e.ClickCount==2){LargeClicked(this,e);return;}if(e.ButtonState!=MouseButtonState.Pressed)return;if(WindowState==WindowState.Maximized)held=e.GetPosition(Frame);else DragMove();};
         Table.MouseMove+=(_,e)=>Pull(e);Table.MouseLeftButtonUp+=(_,_)=>held=null;
         Frame.SizeChanged+=(_,_)=>{Wake();Arrange();if(attached)Show(0);};
@@ -149,7 +149,23 @@ public partial class GlassWindow:Window
         button.Content=text;AutomationProperties.SetName(button,label+"，"+value);
     }
     // One line for the style under the mouse, or else the one in use.
-    private void Describe(){int at=hovered>=0?hovered:scene.Family;Note.Text=at<0?"":skins[at].Name+"　"+skins[at].Note;}
+    private void Describe(){int at=hovered>=0?hovered:scene.Family;Note.Text=at<0?"":skins[at].Name+"　"+skins[at].Note+(hovered>=0&&hovered!=scene.Family?"　点一下换上":"");}
+    // The pointer turns into the style under it, in this window only; Windows changes when the style is picked.
+    internal void TryOn(int family)
+    {
+        Cursor? next=null;
+        if(family>=0)
+        {
+            var skin=skins[family];var theme=studio.Catalog.Find(skin.Colours[skin.Find(scene.Wish)].Theme);int size=(int)Math.Round(Native.CursorSize()*VisualTreeHelper.GetDpi(this).DpiScaleX);
+            if(!tried.TryGetValue((theme.Id,size),out next))
+            {
+                try{next=CursorResource.OpenPreviewCursor(ThemeCatalog.SafeResource(theme.DirectoryPath,theme.Roles["Normal"]),size);}catch(Exception ex){Storage.Log("Trying on "+theme.Id+": "+ex.Message);}
+                tried[(theme.Id,size)]=next;
+            }
+        }
+        if(Table.Cursor!=next)Table.Cursor=next;
+    }
+    private readonly Dictionary<(string,int),Cursor?> tried=new();
     private void Say(string text,bool stay=false){Message.Text=text;quiet.Stop();if(!stay)quiet.Start();}
 
     // ---- choices
@@ -377,7 +393,7 @@ public partial class GlassWindow:Window
     private static byte[] Embedded(string name){using var stream=typeof(GlassWindow).Assembly.GetManifestResourceStream(name)??throw new FileNotFoundException(name);var bytes=new byte[stream.Length];stream.ReadExactly(bytes);return bytes;}
     private void Release()
     {
-        if(closed)return;closed=true;commit.Stop();quiet.Stop();Run();SystemEvents.UserPreferenceChanged-=PreferenceChanged;Picture.Source=null;device?.Dispose();device=null;art.Clear();
+        if(closed)return;closed=true;commit.Stop();quiet.Stop();Run();SystemEvents.UserPreferenceChanged-=PreferenceChanged;Picture.Source=null;device?.Dispose();device=null;art.Clear();Table.Cursor=null;foreach(var cursor in tried.Values)cursor?.Dispose();tried.Clear();
     }
     public void DisposeResources()=>Release();
 }

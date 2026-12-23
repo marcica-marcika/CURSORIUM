@@ -129,6 +129,8 @@ internal sealed class GlassScene
         if(pan.Moved){double to=pan.From+pan.Start-y;railTo=to<0?to*.3:to>Furthest?Furthest+(to-Furthest)*.3:to;}
     }
     public void Turn(int steps)=>railTo=Math.Clamp((Math.Round(railTo/Shelf)+steps)*Shelf,0,Furthest);
+    // The skin the glass is being held over, or -1.
+    public int Over(double x,double y)=>drag.Moved?Nearest(x+drag.OffsetX,y+drag.OffsetY):-1;
     // The skin the glass was let go over, or the one that was clicked; -1 when the shelves were only moved.
     public int Release(double x,double y)
     {
