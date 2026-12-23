@@ -1,0 +1,25 @@
+{
+  "Id": "wand",
+  "Name": "魔法棒",
+  "Note": "星星就是点击处",
+  "Click": "星光",
+  "Order": 540,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "lilac",
+      "Name": "丁香紫",
+      "Theme": "wand-lilac",
+      "Light": "#B79CFF",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

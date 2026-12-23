@@ -9,7 +9,7 @@ internal sealed class GlassScene
     // The closest the skins may stand, and what the window needs around them: both sides together, above the first line and below the last shelf.
     private const double Near=116,Deep=146,Sides=192,Above=80,Below=202;
     // How many pictures the shader can hold; a power of two, as a skin's place is its number within it.
-    public const int Slots=64;
+    public const int Slots=128;
     // The size everything is laid out in. The window shows it Zoom times as large.
     public double Width{get;private set;}=1120;
     public double Height{get;private set;}=720;
@@ -169,7 +169,7 @@ internal sealed class GlassScene
         int first=FirstShelf*Columns;for(int i=first;i<Math.Min(first+Columns*(Visible+1),Skins.Count);i++)yield return(i,i%Slots);
     }
     private int FirstShelf=>Math.Max(0,(int)Math.Floor(rail.At/Shelf+.001));
-    public const int Floats=828;
+    public const int Floats=(10+2*Slots+54+15)*4;
     private readonly float[] values=new float[Floats];
     // The layout of cbuffer Scene in Scene.hlsl.
     public float[] Constants(double scale,int cell)
@@ -182,14 +182,14 @@ internal sealed class GlassScene
         foreach(var (index,slot) in InView())
         {
             var skin=Skins[index];if(!skin.Ready)continue;bool sheet=skin.Kind==Skin.Sheet;var (x,y)=Place(index);
-            Put(9+slot,x,skin.Kind,sheet?slot*3:Palette(skin,OldWish)*8+Palette(skin,Wish),Presence(y));Put(73+slot,skin.MiddleX,skin.MiddleY,sheet?skin.Hotspot[0]:0,sheet?skin.Hotspot[1]:0);
+            Put(9+slot,x,skin.Kind,sheet?slot*3:Palette(skin,OldWish)*8+Palette(skin,Wish),Presence(y));Put(9+Slots+slot,skin.MiddleX,skin.MiddleY,sheet?skin.Hotspot[0]:0,sheet?skin.Hotspot[1]:0);
         }
-        if(Strip.Kind==Skin.Sheet){var light=Strip.Colours[Colour].Light;Put(137,Channel(light,1),Channel(light,3),Channel(light,5),0);}else{var main=Palettes[Palette(Strip,Wish)];Put(137,main[16],main[17],main[18],0);}
-        for(int i=0;i<6;i++)Palettes[i].CopyTo(v,552+36*i);
+        if(Strip.Kind==Skin.Sheet){var light=Strip.Colours[Colour].Light;Put(9+2*Slots,Channel(light,1),Channel(light,3),Channel(light,5),0);}else{var main=Palettes[Palette(Strip,Wish)];Put(9+2*Slots,main[16],main[17],main[18],0);}
+        for(int i=0;i<6;i++)Palettes[i].CopyTo(v,(10+2*Slots)*4+36*i);
         for(int i=0;i<15;i++)
         {
             double x=StateAt(i),appear=Still?1:1-Math.Pow(1-Math.Clamp((Clock-.55-i*.028)/.5,0,1),3);bool reached=wave<0||Still||Math.Sqrt(Math.Pow(x-origin.X,2)+Math.Pow(StateLine-origin.Y,2))<(Clock-wave)*1500;
-            Put(192+i,lift[i],appear,reached?1:0,x);
+            Put(10+2*Slots+54+i,lift[i],appear,reached?1:0,x);
         }
         return v;
     }

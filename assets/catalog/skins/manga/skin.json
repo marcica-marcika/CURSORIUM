@@ -1,0 +1,25 @@
+{
+  "Id": "manga",
+  "Name": "漫画",
+  "Note": "网点纸和粗墨线",
+  "Click": "集中线",
+  "Order": 580,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "ink",
+      "Name": "黑白",
+      "Theme": "manga-ink",
+      "Light": "#FFFFFF",
+      "Dark": "#111111"
+    }
+  ]
+}

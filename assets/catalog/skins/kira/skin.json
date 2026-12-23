@@ -1,0 +1,25 @@
+{
+  "Id": "kira",
+  "Name": "闪亮",
+  "Note": "一闪一闪",
+  "Click": "闪",
+  "Order": 590,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "gold",
+      "Name": "星黄",
+      "Theme": "kira-gold",
+      "Light": "#FFE27A",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

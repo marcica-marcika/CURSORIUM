@@ -1,12 +1,12 @@
 # CURSORIUM
 
-给 Windows 换一套好看的鼠标指针。52 款都摆在一个窗口里，点一下就换上，不想要了一键换回原来的。
+给 Windows 换一套好看的鼠标指针。64 款都摆在一个窗口里，点一下就换上，不想要了一键换回原来的。
 
-![CURSORIUM 主窗口，深色](docs/images/v2.5/window-dark.png)
+![CURSORIUM 主窗口，深色](docs/images/v2.6/window-dark.png)
 
 ## 有什么
 
-**52 款指针，每款都画齐 15 个状态。** 正常、链接、文本、忙、帮助、移动、调整大小等，忙和后台忙是动画。
+**64 款指针，每款都画齐 15 个状态。** 正常、链接、文本、忙、帮助、移动、调整大小等，忙和后台忙是动画。
 
 | 一类 | 款式 |
 | --- | --- |
@@ -17,6 +17,7 @@
 | 小物件 | 纸飞机、箭、指南针、圆规、回旋镖、落叶、小旗、墨滴、邮票、孔条、火箭、火柴 |
 | 换个做法 | 包豪斯、剪纸、缝线、蓝图、铅笔稿、彩窗、针织、胶带、竹节、波点 |
 | 天上来的 | 闪电、雪花、羽毛 |
+| 二次元 | 猫耳、魔法棒、心动、史莱姆、饭团、漫画、闪亮、幽灵、樱花、小恶魔、天使、肉球 |
 
 **拖尾和点击效果跟着款式走。** 拖尾长短、停留时间、点击效果和指针大小都能在窗口底部直接调。
 
@@ -24,11 +25,11 @@
 
 | 竖着放 | 横着放 |
 | --- | --- |
-| ![窄而高的窗口](docs/images/v2.5/size-narrow.png) | ![宽而扁的窗口](docs/images/v2.5/size-flat.png) |
+| ![窄而高的窗口](docs/images/v2.6/size-narrow.png) | ![宽而扁的窗口](docs/images/v2.6/size-flat.png) |
 
 窗口的深浅跟随 Windows 的设置：
 
-![CURSORIUM 主窗口，浅色](docs/images/v2.5/window-light.png)
+![CURSORIUM 主窗口，浅色](docs/images/v2.6/window-light.png)
 
 ## 怎么用
 
@@ -48,8 +49,8 @@
 
 到[下载页](https://github.com/marcica-marcika/CURSORIUM/releases)选一个：
 
-- **安装版** `CURSORIUM-Setup-2.5.0-Release.exe`：双击安装，开始菜单里会有 CURSORIUM，可以在 Windows 设置里卸载，卸载时会换回原来的指针。
-- **免安装版** `CURSORIUM-2.5.0-win-x64.zip`：解压整个文件夹，运行 `FrostWhiteComet.exe`。
+- **安装版** `CURSORIUM-Setup-2.6.0-Release.exe`：双击安装，开始菜单里会有 CURSORIUM，可以在 Windows 设置里卸载，卸载时会换回原来的指针。
+- **免安装版** `CURSORIUM-2.6.0-win-x64.zip`：解压整个文件夹，运行 `FrostWhiteComet.exe`。
 
 两种都不需要管理员权限，也不用另外安装 .NET。程序没有买代码签名证书，Windows 可能提示「已保护你的电脑」，点「更多信息」再点「仍要运行」即可；不放心可以先用下载页的 `CURSORIUM-SHA256SUMS.txt` 核对文件。
 

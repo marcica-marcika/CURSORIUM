@@ -1,0 +1,25 @@
+{
+  "Id": "cupid",
+  "Name": "心动",
+  "Note": "心形箭头",
+  "Click": "爱心",
+  "Order": 550,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "rose",
+      "Name": "玫红",
+      "Theme": "cupid-rose",
+      "Light": "#FF6F9C",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "Id": "neko",
+  "Name": "猫耳",
+  "Note": "箭头长了猫耳朵",
+  "Click": "喵",
+  "Order": 530,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "pink",
+      "Name": "樱粉",
+      "Theme": "neko-pink",
+      "Light": "#FFC4D6",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

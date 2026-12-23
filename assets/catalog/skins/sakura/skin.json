@@ -1,0 +1,25 @@
+{
+  "Id": "sakura",
+  "Name": "樱花",
+  "Note": "一片花瓣",
+  "Click": "花瓣",
+  "Order": 610,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "pink",
+      "Name": "樱粉",
+      "Theme": "sakura-pink",
+      "Light": "#FFB3C7",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

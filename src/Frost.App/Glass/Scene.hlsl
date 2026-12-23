@@ -1,6 +1,6 @@
 // The CURSORIUM window, drawn in one pass: a table, one lamp (the mouse), shelves of lit objects and a drop of glass.
 // Scene.cso is the compiled form of this file: rebuild it with Frost.CursorGen --shader after any edit.
-cbuffer Scene:register(b0){float2 R;float K,D;float T,LY,MAG,MIX;float FH,WR,CELL,SY;float4 L,H,Q,WO;float4 GA,GB;float4 SL[64];float4 SO[64];float4 TINT;float4 PAL[54];float4 ST[15];}
+cbuffer Scene:register(b0){float2 R;float K,D;float T,LY,MAG,MIX;float FH,WR,CELL,SY;float4 L,H,Q,WO;float4 GA,GB;float4 SL[128];float4 SO[128];float4 TINT;float4 PAL[54];float4 ST[15];}
 Texture2D S:register(t0);Texture2D A:register(t1);Texture2DArray O:register(t2);SamplerState LS:register(s0);
 float4 art(float2 u){return S.SampleLevel(LS,u,0);}
 static const float Z=1.4,HZ=190.;
@@ -68,7 +68,7 @@ float3 desk(float2 p,float mag){
  float3 g=ground(dl);
  float ln=hairline(p,mag);g=lerp(g,lerp((float3).30,(float3).62,D),ln*lerp(.42,.36,D)*(.55+.45*exp(-dl*dl/90000.)));
  float px=.75/(Z*K*mag);if(p.y>TOP+RP*GB.y+6.)return g;float best=1e9;int bi=-1,bs=0;float2 bq=(float2)0;float by=0.;int row=int(floor((p.y-LY)/RP)),col=int(floor((p.x-FX)/PX+.5));
- [loop]for(int k=0;k<6;k++){int down=k>2?1:0;int r=row+down,n=col+k-down*3-1;int at=r*int(GB.x)+n;if(n<0||n>=int(GB.x)||r<int(WO.z)||r>int(WO.z+GB.y)||at>=int(L.w))continue;int s=at&63;int i=int(SL[s].y);if(i<0)continue;OY=LY+RP*float(r);float2 o=org(s),c=mid(s);if(abs(p.x-c.x)>74.||p.y<OY-34.||p.y>OY+122.)continue;G=s;if(i<5)ink(s);float3 g0=g;
+ [loop]for(int k=0;k<6;k++){int down=k>2?1:0;int r=row+down,n=col+k-down*3-1;int at=r*int(GB.x)+n;if(n<0||n>=int(GB.x)||r<int(WO.z)||r>int(WO.z+GB.y)||at>=int(L.w))continue;int s=at&127;int i=int(SL[s].y);if(i<0)continue;OY=LY+RP*float(r);float2 o=org(s),c=mid(s);if(abs(p.x-c.x)>74.||p.y<OY-34.||p.y>OY+122.)continue;G=s;if(i<5)ink(s);float3 g0=g;
   float h=lift(i)*.56;float2 v=(c-L.xy);float m=length(v);v*=min(h/HZ*1.5,22./max(m,1.));v=lerp(float2(1.5,3.)*h*.16,v,L.z);
   float2 q=(p-o)/Z;float pen=(1.2+length(v)*.20+h*.12)/Z;float ds=shape(i,q-v/Z);
   float sh=1.-smoothstep(-pen,pen*1.25,ds);float ao=exp(-max(shape(i,q-float2(.3,.8)),0.)/(i==2?5.:1.3));

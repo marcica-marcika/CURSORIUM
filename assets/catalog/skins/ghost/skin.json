@@ -1,0 +1,25 @@
+{
+  "Id": "ghost",
+  "Name": "幽灵",
+  "Note": "飘来飘去的小鬼",
+  "Click": "飘",
+  "Order": 600,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "white",
+      "Name": "白",
+      "Theme": "ghost-white",
+      "Light": "#FFFFFF",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

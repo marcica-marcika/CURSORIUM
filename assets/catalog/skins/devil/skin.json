@@ -1,0 +1,25 @@
+{
+  "Id": "devil",
+  "Name": "小恶魔",
+  "Note": "尾巴尖是黑桃",
+  "Click": "尾巴",
+  "Order": 620,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "purple",
+      "Name": "葡萄紫",
+      "Theme": "devil-purple",
+      "Light": "#9B6BFF",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

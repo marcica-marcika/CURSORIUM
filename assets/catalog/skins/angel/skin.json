@@ -1,0 +1,25 @@
+{
+  "Id": "angel",
+  "Name": "天使",
+  "Note": "带翅膀的箭头",
+  "Click": "光环",
+  "Order": 630,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "white",
+      "Name": "白金",
+      "Theme": "angel-white",
+      "Light": "#FFFFFF",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

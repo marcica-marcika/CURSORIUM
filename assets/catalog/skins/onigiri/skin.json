@@ -1,0 +1,25 @@
+{
+  "Id": "onigiri",
+  "Name": "饭团",
+  "Note": "三角饭团的尖",
+  "Click": "海苔",
+  "Order": 570,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "rice",
+      "Name": "白米",
+      "Theme": "onigiri-rice",
+      "Light": "#FFFFFF",
+      "Dark": "#2B3A2F"
+    }
+  ]
+}

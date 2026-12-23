@@ -1,0 +1,25 @@
+{
+  "Id": "slime",
+  "Name": "史莱姆",
+  "Note": "软乎乎的一团",
+  "Click": "弹",
+  "Order": 560,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "mint",
+      "Name": "薄荷",
+      "Theme": "slime-mint",
+      "Light": "#7FD8BE",
+      "Dark": "#3A2E39"
+    }
+  ]
+}

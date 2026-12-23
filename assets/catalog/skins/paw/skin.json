@@ -1,0 +1,25 @@
+{
+  "Id": "paw",
+  "Name": "肉球",
+  "Note": "猫爪上的粉肉球",
+  "Click": "踩",
+  "Order": 640,
+  "Shape": "sheet",
+  "Hotspot": [
+    8,
+    7
+  ],
+  "Rates": {
+    "Busy": 3,
+    "Working": 3
+  },
+  "Colours": [
+    {
+      "Id": "peach",
+      "Name": "奶桃",
+      "Theme": "paw-peach",
+      "Light": "#FFE9D6",
+      "Dark": "#3A2E39"
+    }
+  ]
+}
